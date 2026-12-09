@@ -1,0 +1,19 @@
+{
+  "name": "gleb",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "26.x" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test tests/e2e",
+    "test:known-defects": "playwright test tests/known-defects",
+    "test": "npm run typecheck && npm run test:e2e",
+    "test:all": "npm run typecheck && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}
