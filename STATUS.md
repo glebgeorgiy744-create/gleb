@@ -1,0 +1,33 @@
+# Status — 2026-12-10
+
+## Baseline and handoff
+
+- Stages 001–004 are accepted. `develop/v0.4` is at `eaae6d674ca832cf99b7bdc3eac904fafd9def33`. `main` and `v0.3` point to `9ae092e0b0c25d0eb44738a56b9039cd06a52d14`. `v0.2` is unchanged. The original HTML SHA-256 is `986e00e238f4080ced27c00879d4d3c1834e8dd1eaa03af19a821bbc782171e0`.
+- The three untracked SQLite diagnostics are retained as 005A evidence. SQLite was superseded before production storage implementation. Frontend still uses localStorage.
+- The owner accepted 005B and authorized documentation reconciliation only. The six-file documentation archive was validated and imported. Archive SHA-256: `d083ccd56c943cbe962f5302de334aad44f696f7dbe67919c76cf95400018d69`.
+
+## Observed 005B evidence
+
+| Area | Observation |
+|---|---|
+| Host | Windows 11 Pro x64 26H2 build 26300.9974, Ryzen 5 5600H, 12 logical cores, 15.35 GiB RAM visible and 236.8 GiB workspace-volume free space at inspection. Windows firmware virtualization flag was true and SLAT flag false. CIM/systeminfo access was denied, so host SLAT and hypervisor readiness remain unconfirmed. |
+| Linux containers | `wsl.exe` present. WSL version/status/list returned exit codes 1/50/1 with an installation-required message. No distro was reported. Docker CLI, Desktop, Compose, services and engine pipes were not found in the checked scope. Daemon access and container execution remain unverified. |
+| PostgreSQL and Flyway | No executable or installation was found in the checked locations. PostgreSQL 18 and Node 26 official Linux image families and Flyway's documented PostgreSQL 18 support were identified. Exact tags, digests, Flyway Community compatibility, `pg` with Node 26, and reversible UTF-16LE `BYTEA` round trips require isolated tests. |
+| Runtime and ports | Node.js 26.15.0, npm 11.21.3, TypeScript 7.0.2, `@types/node` 26.6.11 and `@playwright/test` 1.65.2. `pg` and `@types/pg` are absent from installed project dependencies. No TCP listener was observed on 41738–41740, 5432–5433 or 2375–2376 at inspection. |
+| Codex | VS Code 1.149.1, extension 26.1204.51411, bundled CLI 0.176.0-alpha.10. Local help exposes review, sessions, worktrees, sandbox and approval options. Feature listing exited 1 because CODEX_HOME could not be resolved. Runtime review/delegation and IDE instruction injection were not exercised. |
+
+## Blocker and next action
+
+005C awaits separate approval. Confirm host virtualization readiness and agree on the Linux-container setup and its permissions before provisioning. Verify the pinned stack with synthetic data before storage implementation. See [DECISIONS.md](docs/DECISIONS.md) for the debt registers and [TESTING.md](docs/TESTING.md) for verification and independent review gates. A fresh, authorized read-only review session can replace routine archive handoffs once local access and data-handling permission are verified. Final acceptance remains human-gated.
+
+## Local workspace relocation
+
+- The owner accepted the hygiene audit and authorized a local copy. The initial working copy was %USERPROFILE%\Projects\gleb and the two review ZIPs were copied to %USERPROFILE%\Projects\gleb-review.
+- SHA-256 matched for all 1,073 repository files and both review ZIPs before the coordination update. HEAD, branches, tags, reachable and reflog history, and tracked and untracked working-tree status matched. Git fsck --full exited 0 and reported two dangling trees. Only TASK.md and STATUS.md were updated in the copy after verification.
+- Keep the original OneDrive repository and gleb-messenger-prototype.html in place until legacy data migration is verified. Playwright artifact cleanup is pending maintenance in [TASK.md](TASK.md).
+
+## Final workspace
+
+- The verified working repository is C:\Projects\Gleb\app and the two review ZIPs are in C:\Projects\Gleb\review. Open the app folder with File → Open Folder in VS Code.
+- Before updating TASK.md and STATUS.md in the final copy, SHA-256 matched for all 1,073 repository files and both ZIPs. Git HEAD, refs, reflog history and working-tree status matched. Git fsck --full exited 0.
+- Retain both previous copies until separate cleanup approval. Keep the original v0.3 HTML at its existing OneDrive path until legacy data migration is verified. 005C still awaits authorization.
