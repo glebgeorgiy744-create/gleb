@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: 'list',
   outputDir,
   projects: [
-    { name: 'modular', testMatch: '**/{e2e,known-defects,visual}/*.spec.ts' },
+    { name: 'modular', testMatch: '**/{e2e,known-defects,visual,browser}/*.spec.ts' },
     { name: 'legacy', testMatch: '**/{e2e,known-defects}/*.spec.ts' },
   ],
   use: {

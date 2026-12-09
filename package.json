@@ -5,14 +5,17 @@
   "type": "module",
   "engines": { "node": "26.x" },
   "scripts": {
+    "start": "node src/server/main.ts",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js tests/unit/*.test.ts",
+    "test:integration": "node --test tests/integration/*.test.ts",
     "test:e2e": "playwright test --project=modular tests/e2e",
     "test:legacy": "playwright test --project=legacy tests/e2e",
     "test:known-defects": "playwright test tests/known-defects",
     "test:visual": "playwright test --project=modular tests/visual",
-    "test": "npm run typecheck && npm run test:unit && npm run test:e2e",
-    "test:all": "npm run typecheck && npm run test:unit && playwright test"
+    "test:browser-errors": "playwright test --project=modular tests/browser",
+    "test": "npm run typecheck && npm run test:unit && npm run test:integration && playwright test --project=modular tests/e2e tests/browser",
+    "test:all": "npm run typecheck && npm run test:unit && npm run test:integration && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

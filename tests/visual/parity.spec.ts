@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, isolate, open } from '../helpers/server.ts';
+import { test, expect, isolate, monitorBrowserErrors, open } from '../helpers/server.ts';
 import { sample } from '../fixtures/state.ts';
 
 async function showScreen(page: Page, screen: string) {
@@ -67,6 +67,7 @@ for (const scenario of [
       });
       try {
         await isolate(context);
+        const errors = monitorBrowserErrors(context);
         const page = await context.newPage();
         await page.clock.setFixedTime(new Date('2024-01-15T10:00:00Z'));
         await open(page, JSON.stringify({
@@ -77,6 +78,7 @@ for (const scenario of [
         const capture = await page.screenshot({
           path: testInfo.outputPath(target + '.png'), animations: 'disabled', caret: 'hide',
         });
+        expect(errors, target + ': неожиданные ошибки браузера').toEqual([]);
         if (!legacy) {
           legacy = capture;
         } else {
