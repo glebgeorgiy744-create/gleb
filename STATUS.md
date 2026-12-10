@@ -2,9 +2,9 @@
 
 ## Baseline and handoff
 
-- Stages 001–004 are accepted. `develop/v0.4` is at `eaae6d674ca832cf99b7bdc3eac904fafd9def33`. `main` and `v0.3` point to `9ae092e0b0c25d0eb44738a56b9039cd06a52d14`. `v0.2` is unchanged. The original HTML SHA-256 is `986e00e238f4080ced27c00879d4d3c1834e8dd1eaa03af19a821bbc782171e0`.
+- Stages 001–004 are accepted. The last application commit is `eaae6d674ca832cf99b7bdc3eac904fafd9def33`. The current `develop/v0.4` HEAD is documentation commit `ff534806533b00338586a888140e912be4781d23`. `main` and `v0.3` point to `9ae092e0b0c25d0eb44738a56b9039cd06a52d14`. `v0.2` is unchanged. The original HTML SHA-256 is `986e00e238f4080ced27c00879d4d3c1834e8dd1eaa03af19a821bbc782171e0`.
 - The three untracked SQLite diagnostics are retained as 005A evidence. SQLite was superseded before production storage implementation. Frontend still uses localStorage.
-- The owner accepted 005B and authorized documentation reconciliation only. The six-file documentation archive was validated and imported. Archive SHA-256: `d083ccd56c943cbe962f5302de334aad44f696f7dbe67919c76cf95400018d69`.
+- The owner accepted 005B and authorized documentation reconciliation only. The six-file revision 1.4.0 documentation archive was validated and imported. Archive SHA-256: `d083ccd56c943cbe962f5302de334aad44f696f7dbe67919c76cf95400018d69`.
 
 ## Observed 005B evidence
 
@@ -31,3 +31,10 @@
 - The verified working repository is C:\Projects\Gleb\app and the two review ZIPs are in C:\Projects\Gleb\review. Open the app folder with File → Open Folder in VS Code.
 - Before updating TASK.md and STATUS.md in the final copy, SHA-256 matched for all 1,073 repository files and both ZIPs. Git HEAD, refs, reflog history and working-tree status matched. Git fsck --full exited 0.
 - Retain both previous copies until separate cleanup approval. Keep the original v0.3 HTML at its existing OneDrive path until legacy data migration is verified. 005C still awaits authorization.
+
+## Local revision 1.5.0 synchronization
+
+- Validated the six expected ZIP entries and read all payloads with `tar -xOf` (exit 0). Archive SHA-256: `aaecc71d83ccbc47fd9bce36b3065aa2ea8ca63754c9885961e53ea2023d373e`. Imported AGENTS.md and all five docs, with local status wording reconciled. The archive excludes TASK.md and STATUS.md. Existing coordination evidence was retained and the [005C plan](TASK.md#005c-environment-setup-plan) added.
+- Verified repository root, HEAD and release refs. `git fsck --full` exited 0 with two previously observed dangling trees. The workspace prototype SHA-256 matched the baseline above. Before synchronization the tracked tree matched HEAD and the three diagnostic paths were untracked.
+- The archive corroborates the newer documentation HEAD. Its later synthetic review and MXC results are reported evidence in TESTING §6.8. The 005B entry above records what was exercised during 005B. Effective reviewer isolation and automated workflow are still unverified.
+- Revision 1.5.0 is present in the local working tree. 005C remains pending separate owner approval. No application or reviewer tests, installation, configuration, startup, cleanup, application change, commit or external synchronization was performed.
