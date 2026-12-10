@@ -1,4 +1,4 @@
-# Current task — GLEB-04-005E schema and migrations
+# Current task — GLEB-04-005F PostgreSQL storage
 
 The owner authorized local revision 1.5.0 synchronization and preparation of the 005C environment setup plan. The synchronization is complete. See [STATUS.md](STATUS.md) for evidence.
 
@@ -36,3 +36,25 @@ Run `node tests/diagnostics/run-postgres-005d.mjs` from the repository root with
 ## 005E schema and migrations
 
 The owner reported technical acceptance of 005D. The four accepted 005D files are staged separately for a local commit. The 005E working-tree changes implement the SQL schema, account ownership, RLS and Flyway migrations. See docs/POSTGRESQL-SCHEMA.md and STATUS.md for the model, verification commands and evidence. Keep 005F application storage and 005G independent review gated. No commit was authorized by the request to prepare the 005D commit.
+
+## 005F application storage
+
+The owner reported technical acceptance of 005E and approved Flyway Community 13.14.0. The separately authorized local commits are 3877cdc (005D) and 1de5fb1 (005E). The opt-in PostgreSQL backend and synthetic workload runner are documented in docs/POSTGRESQL-STORAGE.md. Submit the schema, implementation and evidence in STATUS.md for independent 005G review. Frontend switching remains 006, Legacy migration remains 007, and organizational workflow experiments are deferred until after v0.4. No 005F commit was authorized.
+
+## 005F corrections after independent 005G review
+
+Independent disposition is HOLD. The reviewer digest matches the original sanitized archive. Retain the approved PostgreSQL model, Flyway, locking design and UTF-16LE representation. Review docs/005G-CORRECTIONS.md and the correction package before closing GREV-001–010. 006 remains blocked. GREV-006 is tracked for 006/007; full recovery remains 008 and R-008 remains 009. No 005F commit is authorized.
+
+## 005G final targeted corrections
+
+The owner accepted the focused re-review as evidence and retained HOLD. The scope is limited to residual GREV-002, GREV-004 and GREV-009. The standalone focused report was not available in this workspace; the supplied residual findings are the working brief. See STATUS.md for observed checks and the focused correction package. No 005F commit or start of 006 is authorized.
+
+The complete focused re-review report was subsequently supplied and read. Its three residual findings match the targeted scope above. The reviewer evaluated the preceding correction package, so the final targeted ZIP still awaits independent acceptance.
+
+## 005G final GREV-002 EXECUTE check
+
+The owner accepted the final targeted review dispositions except the remaining GREV-002 P2 blocker. The only source changes are the readiness EXECUTE check for gleb.current_account_id() and the corresponding revocation/restoration regression. Submit the focused evidence for acceptance. HOLD remains in effect; no start of 006 or 005F commit is authorized.
+
+## 005 accepted — transition to 006
+
+005F and 005G are technically accepted and HOLD is lifted. The owner authorized one local commit of the accepted 005 changes and acceptance records. Start 006 only after that baseline commit is verified. Preserve Legacy and its original data for 007. See STATUS.md for GREV dispositions and verification limits.

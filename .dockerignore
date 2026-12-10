@@ -6,3 +6,6 @@
 !src/**
 !public/
 !public/**
+!db/
+!db/migrations/
+!db/migrations/*.sql

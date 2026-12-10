@@ -22,11 +22,18 @@ function nonBlankString(value: unknown, limit: number, field: string): string {
 }
 
 export function validateContactUpdate(value: unknown): ContactUpdate {
-  const { name, expectedRevision } = objectWithFields(value, ['name', 'expectedRevision']);
+  const fields = ['name', 'expectedRevision'];
+  if (value && typeof value === 'object' && Object.hasOwn(value, 'operationId')) fields.push('operationId');
+  const { name, expectedRevision, operationId } = objectWithFields(value, fields);
   if (typeof expectedRevision !== 'number' || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
     invalid('expectedRevision');
   }
-  return { name: nonBlankString(name, 120, 'name'), expectedRevision };
+  const update: ContactUpdate = { name: nonBlankString(name, 120, 'name'), expectedRevision };
+  if (fields.length === 3) {
+    if (typeof operationId !== 'string' || !identifierPattern.test(operationId)) invalid('operationId');
+    update.operationId = operationId;
+  }
+  return update;
 }
 
 export function validateMessage(value: unknown): MessageInput {

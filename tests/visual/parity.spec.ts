@@ -78,7 +78,6 @@ for (const scenario of [
         const capture = await page.screenshot({
           path: testInfo.outputPath(target + '.png'), animations: 'disabled', caret: 'hide',
         });
-        expect(errors, target + ': неожиданные ошибки браузера').toEqual([]);
         if (!legacy) {
           legacy = capture;
         } else {
@@ -88,6 +87,15 @@ for (const scenario of [
           expect(diff.changed).toBeLessThanOrEqual(Math.ceil(diff.pixels * 0.0001));
           expect(diff.maxChannelDelta).toBeLessThanOrEqual(2);
         }
+        if (process.env.GLEB_R007_CANARY === '1' && target === 'modular' && scenario.screen === 'list') {
+          const late = page.waitForEvent('console', {
+            predicate: message => message.text() === 'R-007 synthetic late visual error',
+            timeout: 2000,
+          });
+          await page.evaluate(() => console.error('R-007 synthetic late visual error'));
+          await late;
+        }
+        expect(errors, target + ': неожиданные ошибки браузера').toEqual([]);
       } finally {
         await context.close();
       }

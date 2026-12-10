@@ -14,3 +14,8 @@ export function asHttpError(error: unknown): HttpError {
     ? error
     : new HttpError(500, 'internal_error', 'Internal server error.');
 }
+
+export function commitUnknown(): HttpError {
+  return new HttpError(503, 'commit_unknown',
+    'Mutation outcome is unknown. Retry with the original operation ID, method, target and payload.');
+}

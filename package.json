@@ -14,6 +14,7 @@
     "test:known-defects": "playwright test tests/known-defects",
     "test:visual": "playwright test --project=modular tests/visual",
     "test:browser-errors": "playwright test --project=modular tests/browser",
+    "test:postgres": "node tests/diagnostics/accept-postgres.mjs",
     "test": "npm run typecheck && npm run test:unit && npm run test:integration && playwright test --project=modular tests/e2e tests/browser",
     "test:all": "npm run typecheck && npm run test:unit && npm run test:integration && playwright test"
   },

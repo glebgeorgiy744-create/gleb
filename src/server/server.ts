@@ -13,6 +13,7 @@ const MAX_HEADER_BYTES = 8 * 1024;
 
 interface ServerOptions {
   service?: ContactService;
+  storageReady?: () => Promise<boolean>;
   headerTimeoutMs?: number;
   bodyTimeoutMs?: number;
   operationTimeoutMs?: number;
@@ -20,6 +21,7 @@ interface ServerOptions {
 
 export async function createGlebServer({
   service,
+  storageReady,
   headerTimeoutMs = 5_000,
   bodyTimeoutMs = 10_000,
   operationTimeoutMs = 5_000,
@@ -53,7 +55,7 @@ export async function createGlebServer({
       checkRequest(request, host, 'http://' + host);
 
       if (request.url?.startsWith('/api/')) {
-        await handleApi(request, response, { service, token, bodyTimeoutMs, operationTimeoutMs }, connection.signal);
+        await handleApi(request, response, { service, storageReady, token, bodyTimeoutMs, operationTimeoutMs }, connection.signal);
         return;
       }
 
@@ -81,6 +83,12 @@ export async function createGlebServer({
   });
 
   // Header bytes are bounded at the parser rather than truncating the header list.
+  server.on('connection', socket => {
+    const timer = setTimeout(() => socket.destroy(), headerTimeoutMs);
+    timer.unref();
+    socket.once('data', () => clearTimeout(timer));
+    socket.once('close', () => clearTimeout(timer));
+  });
   server.maxHeadersCount = 0;
   server.on('checkContinue', (_request, response) => {
     response.setHeader('Connection', 'close');

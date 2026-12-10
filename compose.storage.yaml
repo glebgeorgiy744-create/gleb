@@ -1,0 +1,11 @@
+services:
+  app:
+    command: ["node", "src/server/main.ts", "--container", "--postgres"]
+    networks: [default, database]
+    secrets: [db_app]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:41738/api/v1/ready').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 25s

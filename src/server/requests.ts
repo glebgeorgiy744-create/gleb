@@ -1,8 +1,18 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { HttpError } from './errors.ts';
+import { commitUnknown, HttpError } from './errors.ts';
 
-export const MAX_BODY_BYTES = 16 * 1024;
+export const MAX_BODY_BYTES = 32 * 1024;
+const operationDeadlines = new WeakMap<AbortSignal, number>();
+const committingMutations = new WeakSet<AbortSignal>();
+
+export function markMutationCommitting(signal: AbortSignal): void {
+  committingMutations.add(signal);
+}
+
+export function operationDeadline(signal: AbortSignal): number | undefined {
+  return operationDeadlines.get(signal);
+}
 const requestTimeout = () => new HttpError(408, 'body_timeout', 'Request body timeout.');
 
 export function checkRequest(request: IncomingMessage, host: string, origin: string) {
@@ -99,7 +109,8 @@ export async function runOperation<T>(
 ): Promise<T> {
   const deadline = AbortSignal.timeout(timeoutMs);
   const signal = AbortSignal.any([disconnect, deadline]);
-  const failure = () => deadline.aborted
+  operationDeadlines.set(signal, performance.now() + timeoutMs);
+  const failure = () => committingMutations.has(signal) ? commitUnknown() : deadline.aborted
     ? new HttpError(504, 'operation_timeout', 'Operation timeout.')
     : new HttpError(400, 'request_aborted', 'Request interrupted.');
   if (signal.aborted) throw failure();

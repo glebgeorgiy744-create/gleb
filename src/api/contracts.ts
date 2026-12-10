@@ -7,9 +7,9 @@ export interface Contact {
 export interface Message {
   id: string;
   sequence: number;
-  role: 'user';
+  role: string;
   text: string;
-  at: number;
+  at: number | null;
 }
 
 export interface Conversation {
@@ -20,6 +20,7 @@ export interface Conversation {
 export interface ContactUpdate {
   name: string;
   expectedRevision: number;
+  operationId?: string;
 }
 
 export interface MessageInput {
@@ -29,7 +30,7 @@ export interface MessageInput {
 
 export type ContactUpdateResult =
   | { kind: 'updated'; contact: Contact }
-  | { kind: 'not-found' | 'revision-conflict' };
+  | { kind: 'not-found' | 'revision-conflict' | 'operation-conflict' };
 
 export type MessageResult =
   | { kind: 'created' | 'replayed'; message: Message }

@@ -6,6 +6,7 @@ import { checkToken, readJson, runOperation, sendJson } from '../server/requests
 
 export interface ApiOptions {
   service?: ContactService;
+  storageReady?: () => Promise<boolean>;
   token: string;
   bodyTimeoutMs: number;
   operationTimeoutMs: number;
@@ -29,10 +30,19 @@ export async function handleApi(
 ) {
   const { token, service, bodyTimeoutMs, operationTimeoutMs } = options;
   const path = request.url ?? '';
+  if (path === '/api/v1/ready') {
+    requireMethod(request, response, ['GET', 'HEAD']);
+    const ready = !!service && await options.storageReady?.() === true;
+    sendJson(response, ready ? 200 : 503, {
+      status: ready ? 'ready' : 'unready',
+      storage: ready ? 'available' : service ? 'unavailable' : 'disabled',
+    });
+    return;
+  }
   if (path === '/api/v1/health' || path === '/api/v1/session') {
     requireMethod(request, response, ['GET', 'HEAD']);
     sendJson(response, 200, path.endsWith('/health')
-      ? { status: 'ok', storage: service ? 'available' : 'unavailable' }
+      ? { status: 'ok', storage: options.storageReady ? 'configured' : service ? 'available' : 'unavailable' }
       : { token });
     return;
   }
@@ -73,5 +83,8 @@ export async function handleApi(
     return;
   }
   if (result.kind === 'not-found') notFound();
+  if (result.kind === 'operation-conflict') {
+    throw new HttpError(409, 'operation_conflict', 'Operation identifier was already used with different data.');
+  }
   throw new HttpError(409, 'revision_conflict', 'Contact revision no longer matches.');
 }
