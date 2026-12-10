@@ -100,11 +100,11 @@ export async function createGlebServer({
   return server;
 }
 
-export function listen(server: Server, port = APP_PORT): Promise<number> {
+export function listen(server: Server, port = APP_PORT, host = LOOPBACK): Promise<number> {
   return new Promise((resolve, reject) => {
     const fail = (error: Error) => reject(error);
     server.once('error', fail);
-    server.listen({ host: LOOPBACK, port, exclusive: true }, () => {
+    server.listen({ host, port, exclusive: true }, () => {
       server.off('error', fail);
       const address = server.address();
       if (!address || typeof address === 'string') {

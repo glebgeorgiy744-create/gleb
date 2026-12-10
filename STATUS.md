@@ -44,3 +44,13 @@ Historical 005B handoff. The owner has since approved the unified 005C plan. Ver
 - On 2026-12-10 the owner accepted AGENTS.md 1.6.0 and explicitly authorized initial WSL/Docker provisioning, pinned dependencies, project configuration, synthetic checks and local commits on develop/v0.4. The owner set the scope for 005D–005G separately in TASK.md.
 - The six-entry archive Gleb-docs-1.6.0.zip extracted successfully. SHA-256: 65390d5bc1153c10e593abc800fc30ae2bba3952a0dda77785df5baf50bc2ed2. Reconciled the archive's pre-approval wording with the owner's decision and preserved local TASK/STATUS history.
 - At entry the tracked tree matched 33da617, with the three historical SQLite paths untracked. The Legacy HTML SHA-256 matched the 005B baseline.
+
+## 005C host and repository checks
+
+- The Windows inventory check exited 0 outside the sandbox. Hypervisor detected, virtualization-based security running. Microsoft WSL x64 MSI SHA-256 and Authenticode verified, installer exit 0. Installed WSL 3.0.5.0 and kernel 6.18.58.1-1 confirmed by wsl --version (0). WSL status outside the sandbox showed default version 2 and a missing Virtual Machine Platform prerequisite. No distribution was registered.
+- Docker Desktop 4.102.0 x64 installer verified (SHA-256 2316010b90643b9b762b57bb3b1711994a1b508478513d24cb63d6b24a9e2862, valid Docker signature).
+- Registry checks verified Linux amd64 manifests for Node 26.15.0 (sha256:da84d761a68a1237f1305159c7230fb84b9b8f9c1ad14b59be8042c853902a40) and PostgreSQL 18.7 (sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3). Compose pins the corresponding image indexes.
+- npm ci and npm ls exited 0. pg and @types/pg are both 8.23.1. Node 26.15.0 loaded the pg Client and Pool exports (0).
+- Typecheck, unit (10), integration (11) and Modular end-to-end (18) each exited 0. Full suite exited 1 with 66 passes and the same ten DEF-001–005 failures across Modular and Legacy. A host-side wildcard-bind probe using Node HTTP confirmed health 200 and foreign Host 403 (0). This probe does not establish Docker port isolation.
+- Elevated DISM enablement of VirtualMachinePlatform and Microsoft-Windows-Subsystem-Linux exited 3010. The host requires a reboot before WSL 2 runtime acceptance.
+- Per-user Docker Desktop installer exited 0. Installed product 4.102.0.247973, Docker CLI 29.10.1 and Compose 5.8.1. docker compose config --quiet exited 0. docker version exited 1 because the daemon named pipe was absent before reboot. Docker startup, image pulls, Linux amd64 execution, role bootstrap, persistence and shutdown checks remain gated on the reboot. No 005C acceptance or 005D readiness claimed.

@@ -20,3 +20,7 @@ This plan is approved. Use only synthetic data. Defer comprehensive PostgreSQL b
 4. Record commands, versions, exit codes, blockers and compatibility decisions in STATUS.md. Obtain 005C acceptance before advancing to storage implementation. Preserve independent review and release gates.
 
 Publication, destructive operations, BIOS changes and external disclosure remain outside scope.
+
+## 005C resume point
+
+After the Windows reboot, confirm WSL 2 and Docker Desktop before running Compose. Use the README startup and recovery commands. Verify the Linux container runtime, image versions, host bindings, role grants and persisted synthetic data across a stop/start. Complete the remaining 005C checks and obtain owner acceptance before 005D. Flyway Community 13.14.0 remains conditional.

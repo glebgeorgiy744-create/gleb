@@ -35,3 +35,4 @@ exports/
 imports/
 backups/
 gleb-localStorage-*-recovery.txt
+.gleb-local/

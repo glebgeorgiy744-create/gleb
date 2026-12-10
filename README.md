@@ -88,3 +88,43 @@ npm.cmd test
 | DEF-005 | После перезагрузки поле черновика пустое. Сохранение после перезагрузки входит в требования v0.4. |
 
 Пользовательские базы, фотографии, импорты и резервные копии следует хранить физически вне рабочей копии. Правила `.gitignore` помогают исключить случайное добавление файлов в Git.
+## Local Compose infrastructure (005C)
+
+Use WSL 3.0.5 in WSL 2 mode and Docker Desktop 4.102.0 on Windows.
+Run the following from the repository root with Node 26.15.0:
+
+```powershell
+node infra/init-local-secrets.mjs
+docker compose config --quiet
+docker compose pull db
+docker compose up --build --wait
+curl.exe --fail http://127.0.0.1:41738/
+docker compose ps
+```
+
+Verify the app binding in `docker compose ps` is `127.0.0.1:41738` and
+the database has no host port mapping. Confirm the three roles and their privileges:
+
+```powershell
+docker compose exec -T db psql -U postgres -d gleb -c "SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname IN ('postgres','gleb_migrator','gleb_app') ORDER BY rolname"
+docker compose exec -T db psql -U postgres -d gleb -c "SELECT has_schema_privilege('gleb_migrator','gleb','CREATE') AS migrator_create, has_schema_privilege('gleb_app','gleb','USAGE') AS app_usage, has_schema_privilege('gleb_app','gleb','CREATE') AS app_create"
+```
+
+Expect all four role flags to be false for both non-admin roles. Expect the
+schema check to return true, true, false. Repeat after stopping and resuming
+the stack to check that the initialized volume is reused.
+
+The HTTP app uses browser localStorage as before. PostgreSQL runs on its own
+internal network and initializes the administrator, migration and application
+roles on first boot. Keep the ignored `.gleb-local` credentials with their
+volume. Regenerating a file does not rotate a password in an initialized database.
+Use synthetic data and a fresh browser profile for these checks.
+
+Use `docker compose stop` for graceful shutdown and `docker compose up --wait`
+to resume. On failure, inspect `docker compose ps -a` and local service logs.
+PostgreSQL initialization scripts run only on an empty data directory. For a
+failed initial bootstrap, stop that Compose project and retry with a fresh
+synthetic project name using `docker compose -p gleb-005c-retry up --build --wait`.
+Stop the first project before retrying to release port 41738. Retain the original
+volume for diagnosis. Keep Flyway selection and application migrations gated
+as recorded in TASK.md.

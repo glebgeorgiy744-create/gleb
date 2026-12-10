@@ -3,7 +3,7 @@ import { APP_PORT, createGlebServer, listen, LOOPBACK, stop } from './server.ts'
 async function main() {
   const server = await createGlebServer();
   try {
-    await listen(server);
+    await listen(server, APP_PORT, process.argv.includes('--container') ? '0.0.0.0' : LOOPBACK);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'EADDRINUSE') {
       console.error('Gleb cannot start: port ' + APP_PORT + ' is already in use.');
