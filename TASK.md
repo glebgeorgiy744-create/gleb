@@ -1,4 +1,4 @@
-# Current task — GLEB-04-005D diagnostics
+# Current task — GLEB-04-005E schema and migrations
 
 The owner authorized local revision 1.5.0 synchronization and preparation of the 005C environment setup plan. The synchronization is complete. See [STATUS.md](STATUS.md) for evidence.
 
@@ -32,3 +32,7 @@ Post-reboot runtime checks passed. The owner reported technical acceptance of 00
 ## 005D PostgreSQL diagnostics
 
 Run `node tests/diagnostics/run-postgres-005d.mjs` from the repository root with Docker Desktop running. Pass the Docker executable path as the first argument if it is absent from PATH. The runner creates a fresh internal Compose project and synthetic volume, kills only the verified project database container, then stops the database and retains the volume. See STATUS.md for observed results. Flyway selection, production schema and application storage retain their existing gates. The 005C commit authorization does not cover 005D.
+
+## 005E schema and migrations
+
+The owner reported technical acceptance of 005D. The four accepted 005D files are staged separately for a local commit. The 005E working-tree changes implement the SQL schema, account ownership, RLS and Flyway migrations. See docs/POSTGRESQL-SCHEMA.md and STATUS.md for the model, verification commands and evidence. Keep 005F application storage and 005G independent review gated. No commit was authorized by the request to prepare the 005D commit.
