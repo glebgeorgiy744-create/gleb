@@ -24,3 +24,7 @@ Publication, destructive operations, BIOS changes and external disclosure remain
 ## 005C resume point
 
 After the Windows reboot, confirm WSL 2 and Docker Desktop before running Compose. Use the README startup and recovery commands. Verify the Linux container runtime, image versions, host bindings, role grants and persisted synthetic data across a stop/start. Complete the remaining 005C checks and obtain owner acceptance before 005D. Flyway Community 13.14.0 remains conditional.
+
+## 005C verification result
+
+Post-reboot runtime checks passed. Await owner acceptance before starting 005D. See STATUS.md for observed results. The gleb-005c-runtime project is stopped with its synthetic volume retained.
