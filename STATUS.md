@@ -2,7 +2,7 @@
 
 ## Baseline and handoff
 
-- Stages 001–004 are accepted. The last application commit is `eaae6d674ca832cf99b7bdc3eac904fafd9def33`. The current `develop/v0.4` HEAD is documentation commit `ff534806533b00338586a888140e912be4781d23`. `main` and `v0.3` point to `9ae092e0b0c25d0eb44738a56b9039cd06a52d14`. `v0.2` is unchanged. The original HTML SHA-256 is `986e00e238f4080ced27c00879d4d3c1834e8dd1eaa03af19a821bbc782171e0`.
+- Stages 001–004 are accepted. The last application commit is `eaae6d674ca832cf99b7bdc3eac904fafd9def33`. At 005C entry, develop/v0.4 was at documentation commit 33da6173931972a7d6487aa826561d1644b89e57. `main` and `v0.3` point to `9ae092e0b0c25d0eb44738a56b9039cd06a52d14`. `v0.2` is unchanged. The original HTML SHA-256 is `986e00e238f4080ced27c00879d4d3c1834e8dd1eaa03af19a821bbc782171e0`.
 - The three untracked SQLite diagnostics are retained as 005A evidence. SQLite was superseded before production storage implementation. Frontend still uses localStorage.
 - The owner accepted 005B and authorized documentation reconciliation only. The six-file revision 1.4.0 documentation archive was validated and imported. Archive SHA-256: `d083ccd56c943cbe962f5302de334aad44f696f7dbe67919c76cf95400018d69`.
 
@@ -18,7 +18,7 @@
 
 ## Blocker and next action
 
-005C awaits separate approval. Confirm host virtualization readiness and agree on the Linux-container setup and its permissions before provisioning. Verify the pinned stack with synthetic data before storage implementation. See [DECISIONS.md](docs/DECISIONS.md) for the debt registers and [TESTING.md](docs/TESTING.md) for verification and independent review gates. A fresh, authorized read-only review session can replace routine archive handoffs once local access and data-handling permission are verified. Final acceptance remains human-gated.
+Historical 005B handoff. The owner has since approved the unified 005C plan. Verify the pinned stack with synthetic data before storage implementation. See [DECISIONS.md](docs/DECISIONS.md) for the debt registers and [TESTING.md](docs/TESTING.md) for verification and independent review gates. A fresh, authorized read-only review session can replace routine archive handoffs once local access and data-handling permission are verified. Final acceptance remains human-gated.
 
 ## Local workspace relocation
 
@@ -38,3 +38,9 @@
 - Verified repository root, HEAD and release refs. `git fsck --full` exited 0 with two previously observed dangling trees. The workspace prototype SHA-256 matched the baseline above. Before synchronization the tracked tree matched HEAD and the three diagnostic paths were untracked.
 - The archive corroborates the newer documentation HEAD. Its later synthetic review and MXC results are reported evidence in TESTING §6.8. The 005B entry above records what was exercised during 005B. Effective reviewer isolation and automated workflow are still unverified.
 - Revision 1.5.0 is present in the local working tree. 005C remains pending separate owner approval. No application or reviewer tests, installation, configuration, startup, cleanup, application change, commit or external synchronization was performed.
+
+## 005C authorization and documentation baseline
+
+- On 2026-12-10 the owner accepted AGENTS.md 1.6.0 and explicitly authorized initial WSL/Docker provisioning, pinned dependencies, project configuration, synthetic checks and local commits on develop/v0.4. The owner set the scope for 005D–005G separately in TASK.md.
+- The six-entry archive Gleb-docs-1.6.0.zip extracted successfully. SHA-256: 65390d5bc1153c10e593abc800fc30ae2bba3952a0dda77785df5baf50bc2ed2. Reconciled the archive's pre-approval wording with the owner's decision and preserved local TASK/STATUS history.
+- At entry the tracked tree matched 33da617, with the three historical SQLite paths untracked. The Legacy HTML SHA-256 matched the 005B baseline.
