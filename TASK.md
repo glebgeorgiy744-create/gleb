@@ -1,4 +1,4 @@
-# Current task — GLEB-04-005C execution
+# Current task — GLEB-04-005D diagnostics
 
 The owner authorized local revision 1.5.0 synchronization and preparation of the 005C environment setup plan. The synchronization is complete. See [STATUS.md](STATUS.md) for evidence.
 
@@ -27,4 +27,8 @@ After the Windows reboot, confirm WSL 2 and Docker Desktop before running Compos
 
 ## 005C verification result
 
-Post-reboot runtime checks passed. Await owner acceptance before starting 005D. See STATUS.md for observed results. The gleb-005c-runtime project is stopped with its synthetic volume retained.
+Post-reboot runtime checks passed. The owner reported technical acceptance of 005C by the development management chat and authorized 005D. See STATUS.md for observed results. The gleb-005c-runtime project is stopped with its synthetic volume retained.
+
+## 005D PostgreSQL diagnostics
+
+Run `node tests/diagnostics/run-postgres-005d.mjs` from the repository root with Docker Desktop running. Pass the Docker executable path as the first argument if it is absent from PATH. The runner creates a fresh internal Compose project and synthetic volume, kills only the verified project database container, then stops the database and retains the volume. See STATUS.md for observed results. Flyway selection, production schema and application storage retain their existing gates. The 005C commit authorization does not cover 005D.
