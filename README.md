@@ -2,16 +2,21 @@
 
 ## Запуск на Windows
 
-Нужны Node.js 26 LTS и npm. Контрольное окружение использует Node.js 26.15.0 и npm 11.21.3. Из корня репозитория в PowerShell:
+Откройте Docker Desktop и PowerShell в `C:\Projects\Gleb\app`. Проект `gleb-storage` запускает приложение с PostgreSQL и использует существующий том `gleb-storage_postgres-data`. Для новой базы сначала выполните [одноразовую настройку и миграции](docs/POSTGRESQL-STORAGE.md#first-time-initialization).
 
 ```powershell
-npm.cmd ci --registry=https://registry.npmjs.org --no-audit --no-fund --ignore-scripts
-npm.cmd start
+docker compose up -d --wait
+docker compose ps
+curl.exe -fsS http://127.0.0.1:41738/api/v1/ready
 ```
 
-Для обычного запуска также можно открыть `start.cmd`. Сервер печатает адрес `http://127.0.0.1:41738/`. Откройте его вручную. Чтобы остановить сервер, нажмите Ctrl+C в том же окне. В Windows также обрабатывается Ctrl+Break. При занятом порте запуск заканчивается с кодом 1 и сообщением с номером порта. Остановка перестаёт принимать новые соединения и даёт активным запросам до двух секунд на завершение. Запуск использует встроенное исполнение TypeScript в Node.js 26.
+Откройте http://127.0.0.1:41738/ после ответа HTTP 200 с `storage: available` от проекта `gleb-storage`. Если порт занят другой средой Gleb, оставьте её в прежнем состоянии и дождитесь освобождения порта. Ответ готовности чужой среды не подтверждает запуск проекта разработки.
 
-For editable Modular operation, follow the [terminal startup and restart procedure](docs/POSTGRESQL-STORAGE.md#development-startup-on-windows). The direct Node launcher is the storage-disabled smoke path. The browser uses IndexedDB for recovery. Editable browser-only mode is available through the isolated synthetic test harness. The original Legacy data stays with its original browser and origin until the approved 007 import.
+- Остановить с сохранением данных — `docker compose stop`.
+- Перезапустить — `docker compose restart`, затем повторить проверку готовности.
+- Проверить состояние и журналы — `docker compose ps` и `docker compose logs`.
+
+Миграции и создание учётных данных выполняются отдельно. Используйте отдельный профиль браузера и синтетические данные. `start.cmd` запускает диагностический HTTP-режим без редактирования.
 
 ## Разработка
 
@@ -89,26 +94,26 @@ The browser records each recovery intention in IndexedDB before dispatch and val
 | DEF-005 | После перезагрузки поле черновика пустое. Сохранение после перезагрузки входит в требования v0.4. |
 
 Пользовательские базы, фотографии, импорты и резервные копии следует хранить физически вне рабочей копии. Правила `.gitignore` помогают исключить случайное добавление файлов в Git.
-## Local Compose infrastructure (005C)
+## Historical Compose smoke checks (005C)
 
 Use WSL 3.0.5 in WSL 2 mode and Docker Desktop 4.102.0 on Windows.
 Run the following from the repository root with Node 26.15.0:
 
 ```powershell
 node infra/init-local-secrets.mjs
-docker compose config --quiet
-docker compose pull db
-docker compose up --build --wait
+docker compose -p gleb-005c-smoke -f compose.yaml config --quiet
+docker compose -p gleb-005c-smoke -f compose.yaml pull db
+docker compose -p gleb-005c-smoke -f compose.yaml up --build --wait
 curl.exe --fail http://127.0.0.1:41738/
-docker compose ps
+docker compose -p gleb-005c-smoke -f compose.yaml ps
 ```
 
-Verify the app binding in `docker compose ps` is `127.0.0.1:41738` and
+Verify the app binding in `docker compose -p gleb-005c-smoke -f compose.yaml ps` is `127.0.0.1:41738` and
 the database has no host port mapping. Confirm the three roles and their privileges:
 
 ```powershell
-docker compose exec -T db psql -U postgres -d gleb -c "SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname IN ('postgres','gleb_migrator','gleb_app') ORDER BY rolname"
-docker compose exec -T db psql -U postgres -d gleb -c "SELECT has_schema_privilege('gleb_migrator','gleb','CREATE') AS migrator_create, has_schema_privilege('gleb_app','gleb','USAGE') AS app_usage, has_schema_privilege('gleb_app','gleb','CREATE') AS app_create"
+docker compose -p gleb-005c-smoke -f compose.yaml exec -T db psql -U postgres -d gleb -c "SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname IN ('postgres','gleb_migrator','gleb_app') ORDER BY rolname"
+docker compose -p gleb-005c-smoke -f compose.yaml exec -T db psql -U postgres -d gleb -c "SELECT has_schema_privilege('gleb_migrator','gleb','CREATE') AS migrator_create, has_schema_privilege('gleb_app','gleb','USAGE') AS app_usage, has_schema_privilege('gleb_app','gleb','CREATE') AS app_create"
 ```
 
 Expect all four role flags to be false for both non-admin roles. Expect the
@@ -121,11 +126,11 @@ roles on first boot. Keep the ignored `.gleb-local` credentials with their
 volume. Regenerating a file does not rotate a password in an initialized database.
 Use synthetic data and a fresh browser profile for these checks.
 
-Use `docker compose stop` for graceful shutdown and `docker compose up --wait`
-to resume. On failure, inspect `docker compose ps -a` and local service logs.
+Use `docker compose -p gleb-005c-smoke -f compose.yaml stop` for graceful shutdown and `docker compose -p gleb-005c-smoke -f compose.yaml up --wait`
+to resume. On failure, inspect `docker compose -p gleb-005c-smoke -f compose.yaml ps -a` and local service logs.
 PostgreSQL initialization scripts run only on an empty data directory. For a
 failed initial bootstrap, stop that Compose project and retry with a fresh
-synthetic project name using `docker compose -p gleb-005c-retry up --build --wait`.
+synthetic project name using `docker compose -p gleb-005c-retry -f compose.yaml up --build --wait`.
 Stop the first project before retrying to release port 41738. Retain the original
 volume for diagnosis. Keep Flyway selection and application migrations gated
 as recorded in TASK.md.

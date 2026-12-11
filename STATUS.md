@@ -1,5 +1,11 @@
 # Gleb status — revision 1.7.0
 
+## Standard development Compose startup — 2026-12-11
+
+Default Compose discovery selects gleb-storage, PostgreSQL editing and the existing external development volume. Initialization and Flyway remain explicit operations. Historical smoke and diagnostic runners keep explicit Compose files. The app has a bounded on-failure restart policy.
+
+Compose config checks verified standard discovery, the explicit bootstrap path and isolated diagnostic selection. On the existing synthetic restored fixture at loopback port 41741, the five short Compose commands completed successfully. Storage returned HTTP 200 and a synthetic contact edit survived both restart and stop/start. The fixture was stopped afterward. Both acceptance container states and volume bindings matched their preflight values. Owner retest remained ready on port 41738, so standard development startup on that port remains deferred until the port is available. Feature development remains paused.
+
 ## Final Docker maintenance and reinstall readiness — 2026-12-11
 
 After explicit owner authorization, the SHA-256-pinned allowlist matched current resource identities, labels, references and saved evidence. Removed exactly 116 volumes, five stopped containers, four networks and two image tags. Volume usage dropped from 10.11 GB to 2.055 GB immediately after cleanup. The first acceptance environment remained stopped. The retest stayed healthy on port 41738 and both acceptance volume bindings were preserved.

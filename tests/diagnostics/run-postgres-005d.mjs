@@ -12,7 +12,7 @@ const project = 'gleb-005d-' + randomUUID().slice(0, 8);
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
 let failure;
-const compose = ['compose', '-p', project];
+const compose = ['compose', '-p', project, '-f', 'compose.yaml'];
 const crash = project + '-crash';
 const image = project + '-app';
 const bind = (source, target) => ['--mount', 'type=bind,source=' + root + '/' + source + ',target=' + target + ',readonly'];

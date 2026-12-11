@@ -1,0 +1,13 @@
+name: gleb-storage
+
+services:
+  app:
+    extends:
+      file: compose.storage.yaml
+      service: app
+    restart: "on-failure:5"
+
+volumes:
+  postgres-data:
+    external: true
+    name: gleb-storage_postgres-data

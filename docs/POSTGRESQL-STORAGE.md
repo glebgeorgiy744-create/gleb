@@ -6,41 +6,31 @@ For preparing a Windows reinstall and restoring a retained Docker volume, see [W
 
 ## Development startup on Windows
 
-Run from `C:\Projects\Gleb\app` in PowerShell with Docker Desktop running. Use the fixed development project `gleb-storage` and a dedicated synthetic browser profile. The editable app binds only to `127.0.0.1:41738`. If another project owns that port, stop here and leave it alone. The owner retest currently uses it. Its readiness response cannot verify the development project.
-
-```powershell
-Set-Location 'C:\Projects\Gleb\app'
-$compose = @('compose','-p','gleb-storage','-f','compose.yaml','-f','compose.migrations.yaml','-f','compose.storage.yaml')
-docker @compose config --quiet
-docker ps --filter publish=41738 --format '{{.Names}} {{.Ports}}'
-```
+Run from `C:\Projects\Gleb\app` in PowerShell with Docker Desktop running. Standard Compose discovery loads `compose.override.yaml`, selecting `gleb-storage`, PostgreSQL editing and the existing `gleb-storage_postgres-data` volume. The loopback port is 41738. If another project owns that port, leave it in place. Explicit `-f` arguments are reserved for bootstrap, diagnostics and the separate acceptance snapshots.
 
 ### First-time initialization
 
-Use this only after confirming that `docker volume ls --filter label=com.docker.compose.project=gleb-storage` lists no development volume and the loopback port is free. Check the three credential file paths under `.gleb-local` without opening the files. If all three are present, reuse them. If none exists, run the initializer once. If only some exist, stop and restore the matching credential set before proceeding.
+Check that `docker volume ls --filter name=gleb-storage_postgres-data` lists no development volume. Check the three credential file paths under `.gleb-local` without opening the files. If all three exist, reuse them. If none exists, run the initializer once with Node.js 26.15.0. If only some exist, stop and restore the matching credential set. Keep initialization and Flyway separate from routine startup.
 
 ```powershell
 # Only when all three credential files are absent:
 node infra/init-local-secrets.mjs
-# For the new development volume:
-docker @compose run --rm migrate
-docker @compose up --build -d --wait app
+# For a new development volume with its credential files in place:
+docker compose -p gleb-storage -f compose.yaml -f compose.migrations.yaml run --rm migrate
 ```
 
-Check each exit code before continuing. On a bootstrap failure, stop the project and preserve its volume and credentials for diagnosis. An existing volume with a schema mismatch requires a separately reviewed migration. Routine startup never regenerates secrets or runs Flyway.
+Check the migration exit code before starting the app. The explicit bootstrap configuration creates the development volume. Routine Compose treats it as an existing external volume. For a bootstrap error or schema mismatch, preserve the volume and credentials and diagnose before retrying. Any later migration is a separately reviewed operation.
 
 ### Routine start, readiness, stop and restart
 
-Confirm the named volume exists with the expected Compose project label, the three credential paths are present, and no other project owns port 41738. For application source changes, rebuild deliberately before starting. Routine startup uses the existing image and volume.
-
 ```powershell
-docker volume inspect --format '{{json .Labels}}' gleb-storage_postgres-data
-docker @compose up -d --wait --no-build --pull never app
-docker @compose ps
+docker compose up -d --wait
+docker compose ps
 curl.exe -fsS http://127.0.0.1:41738/api/v1/ready
+docker compose logs
 ```
 
-Require successful Compose startup, the healthy `gleb-storage` app on loopback, and HTTP 200 with `storage: available` before opening the app. Stop with `docker @compose stop app db`. To restart, repeat routine startup with the same project and profile. On failure, check `docker @compose ps -a` and the local app logs. Preserve the named volume and matching credentials.
+Open the app only after confirming the responding service belongs to `gleb-storage` and reports HTTP 200 with `storage: available`. Use `docker compose stop` to stop without removing data. Use `docker compose restart` to restart the existing services, then repeat the readiness check. The app has a bounded restart policy to tolerate a temporary PostgreSQL startup delay. When intentionally rebuilding the development image, run `docker compose up --build -d --wait`.
 
 ### Live diagnostic verification without disturbing acceptance
 

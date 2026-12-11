@@ -26,6 +26,7 @@ const run = (...args) => execFileSync(docker, args, { cwd: copy, stdio: finishRu
 const get = (...args) => execFileSync(docker, args, { cwd: copy, encoding: 'utf8' }).trim();
 const node = (...args) => execFileSync(process.execPath, args, { cwd: copy, stdio: 'inherit' });
 const project = 'gleb-005c-' + copy.slice(-6).toLowerCase();
+const compose = ['compose', '-p', project, '-f', 'compose.yaml'];
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
 let failure;
@@ -33,9 +34,9 @@ finishRun.log('Synthetic acceptance copy:', copy);
 node('infra/init-local-secrets.mjs');
 node('tests/diagnostics/secret-paths-005g.mjs');
 try {
-  run('compose', '-p', project, 'up', '--build', '--wait');
-  const app = get('compose', '-p', project, 'ps', '-q', 'app');
-  const db = get('compose', '-p', project, 'ps', '-q', 'db');
+  run(...compose, 'up', '--build', '--wait');
+  const app = get(...compose, 'ps', '-q', 'app');
+  const db = get(...compose, 'ps', '-q', 'db');
   assert.equal(get('inspect', '--format', '{{json .HostConfig.PortBindings}}', app), '{"41738/tcp":[{"HostIp":"127.0.0.1","HostPort":"41738"}]}');
   assert.equal(get('inspect', '--format', '{{len .HostConfig.PortBindings}}', db), '0');
   assert.equal(get('network', 'inspect', '--format', '{{.Internal}}', project + '_database'), 'true');
@@ -70,7 +71,7 @@ try {
   failure = error;
   throw error;
 } finally {
-  const stopped = spawnSync(docker, ['compose', '-p', project, 'stop'], { cwd: copy, stdio: finishRun.stdio });
+  const stopped = spawnSync(docker, [...compose, 'stop'], { cwd: copy, stdio: finishRun.stdio });
   finishRun(passed && stopped.status === 0, failure);
   if (stopped.status !== 0) throw Error('Could not stop synthetic 005C services.');
 }

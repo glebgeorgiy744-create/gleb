@@ -13,7 +13,7 @@ const project = 'gleb-005e-' + randomUUID().slice(0, 8);
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
 let failure;
-const compose = ['compose', '-p', project];
+const compose = ['compose', '-p', project, '-f', 'compose.yaml'];
 const image = 'redgate/flyway:13.14.0@sha256:e0631903e07f70a9e4fa841919ff41770f67d78675180d913fc9c7c05d5f8edf';
 const migrations = resolve(root, 'db/migrations');
 const scratch = resolve(root, '.gleb-local', project);
