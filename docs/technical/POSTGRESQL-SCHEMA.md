@@ -1,6 +1,6 @@
 # PostgreSQL schema — GLEB-04-005E
 
-The versioned SQL in [db/migrations](../db/migrations) defines the schema below. Flyway owns the system migration history. The bootstrap in [infra/init-roles.sql](../infra/init-roles.sql) provisions administrator, migration and application credentials independently of data migrations.
+The versioned SQL in [db/migrations](../../db/migrations) defines the schema below. Flyway owns the system migration history. The bootstrap in [infra/init-roles.sql](../../infra/init-roles.sql) provisions administrator, migration and application credentials independently of data migrations.
 
 ```mermaid
 erDiagram

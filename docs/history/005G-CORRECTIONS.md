@@ -15,7 +15,7 @@ The independent review disposition remains **HOLD** pending focused re-review. T
 | GREV-009 | The initializer verifies local secret paths and enforces Windows ACLs and POSIX modes. The mandatory runner uses newly generated synthetic credentials and exercises both host and Linux-container checks. |
 | GREV-010 | `npm run test:postgres` is the mandatory 005 PostgreSQL acceptance command. R-008 retains its 009 release gate. |
 
-R-001–008, SREV-001–007 and DEF-001–005 retain their existing gate assignments. Fault injection models lost COMMIT acknowledgements and both eventual outcomes. It does not simulate physical storage failure or a real network partition. Developer command results and remaining limitations are in [STATUS.md](../STATUS.md).
+R-001–008, SREV-001–007 and DEF-001–005 retain their existing gate assignments. Fault injection models lost COMMIT acknowledgements and both eventual outcomes. It does not simulate physical storage failure or a real network partition. Developer command results and remaining limitations are in [STATUS.md history](STATUS-HISTORY.md#005g-final-independent-acceptance).
 
 ## Final targeted follow-up
 
@@ -25,4 +25,4 @@ R-001–008, SREV-001–007 and DEF-001–005 retain their existing gate assignm
 | GREV-004 | The 005E runner seeds two full accounts through the actual app login with overlapping keys. The SQL matrix runs in both directions across all nine tables, checks allowed reads and mutations, rejects or filters foreign mutations, compares the foreign snapshot before and after each run, and checks session context after commit and failed-transaction rollback. |
 | GREV-009 | The initializer rejects links and reparse points and verifies canonical path containment before applying permissions. Synthetic Windows junction and Linux symlink fixtures point both inside and outside the fixture workspace and assert that decoy targets stay untouched. |
 
-The final independent review and owner accepted 005F and 005G. GREV-001–005 and GREV-007–010 are resolved. GREV-006 remains scheduled for 006/007. The final evidence and independent runtime limitations are recorded in [STATUS.md](../STATUS.md). The versioned migrations and remaining release gates are unchanged.
+The final independent review and owner accepted 005F and 005G. GREV-001–005 and GREV-007–010 are resolved. GREV-006 remains scheduled for 006/007. The final evidence and independent runtime limitations are recorded in [STATUS.md history](STATUS-HISTORY.md#005g-final-independent-acceptance). The versioned migrations and remaining release gates are unchanged.

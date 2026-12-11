@@ -13,9 +13,9 @@ Disposition remains HOLD pending focused independent re-review and owner accepta
 | F-07 | Validated synchronous or confirmed publication, recursive freezing and page bounds/uniqueness/order/cursor validation. Direct fault tests cover the original invalid snapshot, async false and malformed page cases. R-001–003. |
 | F-08 | Route-scoped 100 KiB editor envelope with the existing text limits. A real HTTP regression exercises worst-case escaping, NUL, lone surrogates, emoji and the original message cap. R-002, SREV-002/003. |
 | F-09 | Require recognized health shape and persistent readiness. Disable the mutable UI when unconfirmed. Mode tests and browser reload tests check the unavailable and recovery paths and verify the compatibility snapshot is preserved. R-002/003/005. |
-| F-10 | R-004 remains a mandatory 007 pre-migration gate. See the [photo requirements](FRONTEND-006.md#r-004-pre-migration-gate). No real-data import until verified. |
+| F-10 | R-004 remains a mandatory 007 pre-migration gate. See the [photo requirements](../technical/FRONTEND-006.md#r-004-pre-migration-gate). No real-data import until verified. |
 | F-11 | Added routine unit, HTTP and browser regressions and extended pinned PostgreSQL diagnostics. Existing historical Legacy assertions remain. The contact photo test now waits for the asynchronous editor save to finish before reload and retains its original post-reload assertion. R-005/006/007 and SREV-007 remain tracked under existing gates. |
-| F-12 | Settings explain the active storage mode and expose uncertain preferences. Contact, chat and preference UI distinguish storage or network failure from browser quota. The current API is documented in [FRONTEND-006.md](FRONTEND-006.md). |
+| F-12 | Settings explain the active storage mode and expose uncertain preferences. Contact, chat and preference UI distinguish storage or network failure from browser quota. The current API is documented in [FRONTEND-006.md](../technical/FRONTEND-006.md). |
 
 The accepted PostgreSQL architecture, schema, Flyway migrations, ledger and server pagination design remain in place. R-008 remains in 009, GREV-007 operational recovery in 008, and all prior R/SREV/GREV/DEF obligations remain subject to their existing gates. A new review context must use only the sanitized package. See STATUS.md for observed commands and limits.
 

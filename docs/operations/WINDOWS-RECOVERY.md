@@ -28,6 +28,6 @@ Feature development is paused. This procedure prepares an operator-controlled ba
    docker run --name <restore-helper> --network none --user 0:0 --entrypoint tar --mount "type=volume,source=<empty-target-volume>,target=/volume" --mount "type=bind,source=<backup-directory>,target=/archive,readonly" <pinned-postgres-image> -xpf /archive/postgres.tar -C /volume .
    ```
 
-5. Start with the same PostgreSQL major version and pinned image digest. Use the existing project's Compose configuration and verify its volume binding before exposing the app on loopback. Do not run first-time migration or initialization against the physical restore. Follow the [storage startup procedure](POSTGRESQL-STORAGE.md#routine-start-readiness-stop-and-restart) and require HTTP 200 with `storage: available`. Verify expected state and graceful stop/restart. Keep the original archive until recovery is accepted.
+5. Start with the same PostgreSQL major version and pinned image digest. Use the existing project's Compose configuration and verify its volume binding before exposing the app on loopback. Do not run first-time migration or initialization against the physical restore. Follow the [storage startup procedure](COMPOSE.md#routine-start-readiness-stop-and-restart) and require HTTP 200 with `storage: available`. Verify expected state and graceful stop/restart. Keep the original archive until recovery is accepted.
 
 The helper commands leave exited containers for inspection. Dispose of them only within an explicitly authorized cleanup scope.
