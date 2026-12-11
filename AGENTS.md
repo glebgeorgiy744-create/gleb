@@ -28,6 +28,8 @@
 
 - D-051 authorizes verified local recovery snapshots and equivalent checked commits and pushes to Gleb working branches in the existing private origin. Use an explicit allowlist, verify reconstruction, audit the staged changes and push only the named working branch. This authority does not cover accepted-branch changes, UI-005, 007, real-data migration or release. A documentation synchronization does not grant those approvals.
 
+- D-052 authorizes scoped disposal of owned synthetic diagnostic resources after preserving verification evidence. Retain ordinary failed or interrupted environments for up to seven days and at most two recent runs per runner. Preserve unique evidence and explicitly retained investigations. Acceptance environments, real data, shared infrastructure and unrelated resources stay outside automated cleanup.
+
 ## Verification and handoff
 - Preserve regression assertions and historical known failures; do not hide failures, loosen tolerances or skip checks to get green results. Use the actual current implementation in release tests. Preserve R-001–008, SREV-001–007 and DEF-001–005; all nine P2 and five DEF must be fixed and verified on current app before v0.4. SQLite-specific historical tests do not establish PostgreSQL reliability.
 - Proportionate verification for routine changes; deep independent review for storage, architecture and security. For 005, review actual SQL schema, ER diagram, ownership, constraints, indices, normalization, migration and failure tests, infrastructure and security before acceptance. Follow TESTING §6.7 and ROADMAP gates.

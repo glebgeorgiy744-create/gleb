@@ -1,3 +1,4 @@
+import { startSyntheticRun } from './synthetic-retention.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp } from 'node:fs/promises';
@@ -11,6 +12,8 @@ const docker = process.argv[2] ?? 'docker';
 await mkdir(resolve(root, '.tmp'), { recursive: true });
 const copy = await mkdtemp(resolve(root, '.tmp', 'postgres-006-'));
 const project = 'gleb-006-' + copy.slice(-6).toLowerCase();
+const finishRun = startSyntheticRun({ root, project, docker });
+let passed = false;
 for (const path of ['.dockerignore','Dockerfile','compose.yaml','compose.migrations.yaml','compose.storage.yaml',
   'package.json','package-lock.json','src','public','db/migrations','infra/init-local-secrets.mjs','infra/init-roles.sql']) {
   const dst = resolve(copy, path);
@@ -394,8 +397,10 @@ try {
   assert.equal(await page.locator('#draft').inputValue(), 'independent input after send');
   await page.locator('#back').click();
   console.log('006 UI-004 ordinary typing advanced a verified draft base and a send preserved newer input.');
+  passed = true;
 } finally {
   await browser.close();
   const stopped = spawnSync(docker, [...compose,'stop','app','db'], { cwd: copy, stdio: 'inherit' });
   if (stopped.status !== 0) process.exitCode = 1;
+  finishRun(passed && stopped.status === 0);
 }

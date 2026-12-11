@@ -1,5 +1,13 @@
 # Gleb status — revision 1.7.0
 
+## Docker maintenance — 2026-12-11
+
+Batch A removed 78 fingerprint-matched unused diagnostic app tags. Images decreased from 123 to 45 and image size from 3.219 GB to 3.216 GB. Batch B removed only gleb-006-p2c4ep after checking its preserved exit-0 log and matching Compose snapshot. Seven listed environments were retained pending sufficient project-specific evidence. Docker ended with 44 images, 23 containers and 149 volumes. Volume usage fell from 10.16 GB to 10.11 GB. Both acceptance volume bindings and container states matched their pre-batch metadata. Retest readiness returned HTTP 200 with storage available.
+
+Batch C candidate inventory: .tmp/docker-batch-c-candidates-2026-12-11.csv, SHA-256 752d233a61646cc4cb8739fd62ad61f8a060c00ea19aa99c7934858b33301939. It records 134 unreferenced labelled candidate volumes and their observed sizes. No Batch C volume was removed.
+
+D-052 retention applies to new PostgreSQL diagnostic runs and runs when a diagnostic starts or finishes. Evidence ledgers are kept in .tmp/synthetic-retention. A matching .keep file in the runner ledger directory pins an investigation. Active or ambiguous resources are retained. The isolated fixture tests cover removal order, shared-resource refusal, acceptance exclusions and failure/interruption retention. The live diagnostic suites remain deferred while owner retest occupies the loopback port. Feature development remains paused.
+
 ## Workspace consolidation — 2026-12-11
 
 Feature development remains paused. The app directory is the sole active worktree on work/006. All 97 tracked files matched the checkpoint before this status update, including the original Legacy HTML. The verified recovery package and retained stash f896cf395b629793c93aa7821fe0fcd059105fdc preserve the pre-transition source. The stash matched the binary-capable patch and all 17 untracked file hashes. The historical SQLite diagnostics remain local.

@@ -1,3 +1,4 @@
+import { startSyntheticRun } from './synthetic-retention.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -7,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const docker = process.argv[2] ?? 'docker';
 const project = 'gleb-005f-' + randomUUID().slice(0, 8);
+const finishRun = startSyntheticRun({ root, project, docker });
+let passed = false;
 const compose = ['compose', '-p', project, '-f', 'compose.yaml', '-f', 'compose.migrations.yaml', '-f', 'compose.storage.yaml'];
 const run = (...args) => execFileSync(docker, args, { cwd: root, stdio: 'inherit' });
 const get = (...args) => execFileSync(docker, args, { cwd: root, encoding: 'utf8' }).trim();
@@ -91,7 +94,9 @@ try {
     FROM gleb.contacts c CROSS JOIN generate_series(1,1000) s
     WHERE c.contact_id::text LIKE '10000000-%'; `);
   runProbe('workload');
+  passed = true;
 } finally {
   const stopped = spawnSync(docker, [...compose, 'stop', 'app', 'db'], { cwd: root, stdio: 'inherit' });
   if (stopped.status !== 0) process.exitCode = 1;
+  finishRun(passed && stopped.status === 0);
 }

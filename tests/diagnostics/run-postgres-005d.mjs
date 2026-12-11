@@ -1,3 +1,4 @@
+import { startSyntheticRun } from './synthetic-retention.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -8,6 +9,8 @@ import { performance } from 'node:perf_hooks';
 const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, '');
 const docker = process.argv[2] ?? 'docker';
 const project = 'gleb-005d-' + randomUUID().slice(0, 8);
+const finishRun = startSyntheticRun({ root, project, docker });
+let passed = false;
 const compose = ['compose', '-p', project];
 const crash = project + '-crash';
 const image = project + '-app';
@@ -33,7 +36,8 @@ try {
   assert.equal(get('inspect', '--format', '{{len .HostConfig.PortBindings}}', db), '0');
   assert.equal(get('network', 'inspect', '--format', '{{.Internal}}', project + '_database'), 'true');
   run('run', '--rm', ...mounts, image, ...probe, 'exercise');
-  run('run', '-d', '--name', crash, ...mounts, image, ...probe, 'crash-ready');
+  run('run', '-d', '--name', crash, '--label', 'com.docker.compose.project=' + project,
+    ...mounts, image, ...probe, 'crash-ready');
   const deadline = performance.now() + 10000;
   while (!get('logs', crash).split(/\r?\n/).includes('005D_CRASH_READY')) {
     assert.ok(performance.now() < deadline, 'Crash probe did not reach transaction barrier');
@@ -49,10 +53,12 @@ try {
   run(...compose, 'up', '-d', '--force-recreate', '--wait', 'db');
   run('run', '--rm', ...mounts, image, ...probe, 'verify');
   console.log('005D diagnostics passed after SIGKILL recovery and clean container recreation.');
+  passed = true;
 } finally {
   const stopped = spawnSync(docker, [...compose, 'stop', 'db'], { cwd: root, stdio: 'inherit' });
   if (stopped.status !== 0) {
     console.error('Failed to stop synthetic project:', project);
     process.exitCode = 1;
   }
+  finishRun(passed && stopped.status === 0);
 }

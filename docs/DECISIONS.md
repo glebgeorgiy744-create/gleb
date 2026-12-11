@@ -12,6 +12,7 @@ Revision 1.7.0 · 2026-12-11
 | D-049 | Observed product disposition | Owner acceptance identified UI-001–006. The final correction run addressed UI-001–004 and UI-006; UI-005 was reproduced and remains open. |
 | D-050 | Proposal | Add an acknowledged server draft version token and consume that exact server draft atomically with send. See ARCHITECTURE. Separate owner approval required. |
 | D-051 | Accepted 2026-12-11 | Permit verified local recovery packages and equivalent checked working-branch commits and explicit single-branch pushes to the existing private Gleb repository. Verify the baseline, sanitize the allowlisted payload, check staged scope and remote SHA, and preserve acceptance gates and accepted refs. Feature development is paused. |
+| D-052 | Accepted 2026-12-11 | Record evidence before disposing of owned resources from successful synthetic diagnostics. Keep up to two ordinary failures or interruptions per runner for up to seven days. Preserve unique evidence and pinned investigations. Exclude acceptance environments, real data, shared and unrelated resources. Apply retention at runner boundaries without a scheduler. |
 
 The standing routine authority policy D-041–042 was accepted on 2026-12-10. Existing task boundaries and platform permissions apply. Accepted-branch 006 commit authority is pending. D-051 authorizes recovery checkpoints on working branches. This revision neither approves UI-005 implementation nor authorizes 007, real-data import, publication or release.
 

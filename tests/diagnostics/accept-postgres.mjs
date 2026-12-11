@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startSyntheticRun } from './synthetic-retention.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const docker = process.argv[2] ?? 'docker';
@@ -14,6 +15,7 @@ const files = ['.dockerignore', 'Dockerfile', 'compose.yaml', 'compose.migration
   'infra/init-roles.sql', 'infra/probe-005c.mjs',
   'tests/diagnostics/postgres-005d.mjs', 'tests/diagnostics/postgres-005e.sql', 'tests/diagnostics/postgres-005f.mjs',
   'tests/diagnostics/postgres-isolation-005g.sql', 'tests/diagnostics/secret-paths-005g.mjs',
+  'tests/diagnostics/synthetic-retention.mjs',
   ...['005d','005e','005f'].map(stage => 'tests/diagnostics/run-postgres-' + stage + '.mjs')];
 for (const path of files) {
   const dst = resolve(copy, path);
@@ -24,6 +26,8 @@ const run = (...args) => execFileSync(docker, args, { cwd: copy, stdio: 'inherit
 const get = (...args) => execFileSync(docker, args, { cwd: copy, encoding: 'utf8' }).trim();
 const node = (...args) => execFileSync(process.execPath, args, { cwd: copy, stdio: 'inherit' });
 const project = 'gleb-005c-' + copy.slice(-6).toLowerCase();
+const finishRun = startSyntheticRun({ root, project, docker });
+let passed = false;
 console.log('Synthetic acceptance copy:', copy);
 node('infra/init-local-secrets.mjs');
 node('tests/diagnostics/secret-paths-005g.mjs');
@@ -60,8 +64,10 @@ try {
     '--mount', 'type=bind,source=' + resolve(copy, 'tests/diagnostics/secret-paths-005g.mjs') + ',target=/app/secret-test.mjs,readonly',
     project + '-app', 'node', '/app/secret-test.mjs', '/app/init.mjs');
   console.log('005C storage-disabled readiness, container boundaries, app role and POSIX secret modes passed.');
+  passed = true;
 } finally {
   const stopped = spawnSync(docker, ['compose', '-p', project, 'stop'], { cwd: copy, stdio: 'inherit' });
+  finishRun(passed && stopped.status === 0);
   if (stopped.status !== 0) throw Error('Could not stop synthetic 005C services.');
 }
 for (const stage of ['005d','005e','005f']) {

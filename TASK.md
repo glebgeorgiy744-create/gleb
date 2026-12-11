@@ -4,6 +4,8 @@
 
 **Current stage:** GLEB-04-006 owner product acceptance. Technical acceptance is complete and its review HOLD was lifted. Product acceptance and an accepted-branch commit are pending. Feature development is paused. The owner authorized a recovery checkpoint on work/006 under D-051. The 005 Git anchor is `94cc52592656c1c5ca076bfadd39450254e73f22` on `develop/v0.4`. The uncommitted 006 implementation, owner corrections and unrelated historical SQLite diagnostics coexist in the working tree. The original working tree remains the source snapshot. Reverify paths before any accepted commit.
 
+**Maintenance during pause.** D-052 authorizes scoped synthetic diagnostic retention. The Batch C volume inventory is a proposal and needs separate disposal approval after evidence reconciliation. Both owner acceptance environments stay protected.
+
 **Next owner decision:** Approve or revise the UI-005 draft-version contract described in ARCHITECTURE and docs/006-OWNER-ACCEPTANCE.md. The server may clear only the exact, acknowledged draft version written by the sending editor, atomically with the send. Without approval, preserve the current server draft behavior. UI-005 is not an accepted implementation.
 
 **After approval:** Apply the narrow agreed change, test cross-tab and replay ordering in isolated synthetic services, run the applicable pinned suite and repeat owner product testing. Update the reviewed file list before a separately authorized local 006 commit. The older 41-file list predates both owner corrections and this documentation revision. Keep unrelated SQLite diagnostic files outside that commit.

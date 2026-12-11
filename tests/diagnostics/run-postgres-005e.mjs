@@ -1,3 +1,4 @@
+import { startSyntheticRun } from './synthetic-retention.mjs';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -9,6 +10,8 @@ import { promisify } from 'node:util';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const docker = process.argv[2] ?? 'docker';
 const project = 'gleb-005e-' + randomUUID().slice(0, 8);
+const finishRun = startSyntheticRun({ root, project, docker });
+let passed = false;
 const compose = ['compose', '-p', project];
 const image = 'redgate/flyway:13.14.0@sha256:e0631903e07f70a9e4fa841919ff41770f67d78675180d913fc9c7c05d5f8edf';
 const migrations = resolve(root, 'db/migrations');
@@ -146,7 +149,9 @@ try {
     assert.equal(state(foreign), before, 'Foreign-account data changed');
   }
   console.log('GREV-004 symmetric real app-role CRUD/RLS checks passed across all nine tables; foreign snapshots unchanged.');
+  passed = true;
 } finally {
   const stopped = spawnSync(docker, [...compose, 'stop', 'db'], { cwd: root, stdio: 'inherit' });
   if (stopped.status !== 0) process.exitCode = 1;
+  finishRun(passed && stopped.status === 0);
 }
