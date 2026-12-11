@@ -2,6 +2,8 @@
 
 The backend uses the [005E schema and ER diagram](POSTGRESQL-SCHEMA.md). This document records the accepted 005 storage contract. The 006 additions cover contact listing and creation, bounded conversation pages, drafts, profile text and settings. See [FRONTEND-006.md](FRONTEND-006.md) for their contracts. Photos remain device-local pending R-004. Legacy import remains in 007.
 
+For preparing a Windows reinstall and restoring a retained Docker volume, see [Windows reinstall recovery](WINDOWS-RECOVERY.md).
+
 ## Development startup on Windows
 
 Run from `C:\Projects\Gleb\app` in PowerShell with Docker Desktop running. Use the fixed development project `gleb-storage` and a dedicated synthetic browser profile. The editable app binds only to `127.0.0.1:41738`. If another project owns that port, stop here and leave it alone. The owner retest currently uses it. Its readiness response cannot verify the development project.

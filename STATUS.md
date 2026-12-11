@@ -1,5 +1,15 @@
 # Gleb status — revision 1.7.0
 
+## Final Docker maintenance and reinstall readiness — 2026-12-11
+
+After explicit owner authorization, the SHA-256-pinned allowlist matched current resource identities, labels, references and saved evidence. Removed exactly 116 volumes, five stopped containers, four networks and two image tags. Volume usage dropped from 10.11 GB to 2.055 GB immediately after cleanup. The first acceptance environment remained stopped. The retest stayed healthy on port 41738 and both acceptance volume bindings were preserved.
+
+An isolated synthetic drill on loopback port 41741 archived a stopped PostgreSQL 18.7 source and restored it into an empty named target using the matching synthetic credential set. HTTP readiness returned 200 on source and target. The target preserved the exact BYTEA fixture, nine RLS policies and the app role without BYPASSRLS. Readiness and fixture bytes survived target stop and restart. Archive SHA-256: 141251189f541c16c23da751346217b22b113af00441106fcec173dae180d5bc. The finished D-052 transcript hash matched its ledger. Live cleanup refused the source volume because the retained backup helper still referenced it. With only that reference excluded in a dry run, the guard calculated six removal operations. The drill made no actual removals outside the approved historical allowlist. It is not a full acceptance-suite or real-data restore.
+
+The local volume classification is .tmp/docker-reinstall-volume-classification-2026-12-11.csv with SHA-256 cb6316d24a70e0b28854c1d6ddcbeb3598a13c6b15f126b94bbd9495005c6c98. All 37 volumes are classified: two acceptance, three investigation, five historical reference, 23 unresolved, two reproducible validation and two empty helper mounts. Docker reports 2.17 GB of volume use after the drill. The stopped validation projects and helpers are retained outside the cleanup authorization. The drill archive and evidence are local under .tmp/reinstall-live-41741.
+
+See docs/WINDOWS-RECOVERY.md for the portable backup set and restore procedure. Owner-side backups and the retest browser profile location still need verification before reinstall. Feature development remains paused.
+
 ## Maintenance closure and startup preparation — 2026-12-11
 
 Batch C was reconciled against fresh volume labels and reference counts and explicit project-scoped successful exit markers. The local .tmp/docker-batch-c-reconciled-2026-12-11 directory contains 75 deletion-ready volumes (6.128 GB), 59 retained or unknown volumes (3.026 GB), and verified copies of the supporting transcripts. No Batch C volume was deleted.

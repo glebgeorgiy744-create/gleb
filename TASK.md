@@ -4,7 +4,7 @@
 
 **Current stage:** GLEB-04-006 owner product acceptance. Technical acceptance is complete and its review HOLD was lifted. Product acceptance and an accepted-branch commit are pending. Feature development is paused. The owner authorized a recovery checkpoint on work/006 under D-051. The 005 Git anchor is `94cc52592656c1c5ca076bfadd39450254e73f22` on `develop/v0.4`. The 006 implementation and owner corrections are committed on work/006 as a recovery checkpoint. The original source snapshot is preserved in the recovery package and consolidation stash. The three historical SQLite diagnostics remain local-only. Reverify paths before any accepted commit.
 
-**Maintenance during pause.** D-052 authorizes scoped synthetic diagnostic retention. Batch C has separate deletion-ready and retained/unknown manifests. Deletion requires owner approval and a fresh metadata check. Both owner acceptance environments stay protected.
+**Maintenance during pause.** D-052 authorizes scoped synthetic diagnostic retention. The owner-authorized final Docker allowlist has been executed. Both owner acceptance environments stay protected. Before Windows reinstall, verify the portable backup sets and resolve or back up retained volumes whose exact state is still needed. See docs/WINDOWS-RECOVERY.md.
 
 **Next owner decision:** Approve or revise the UI-005 draft-version contract described in ARCHITECTURE and docs/006-OWNER-ACCEPTANCE.md. The server may clear only the exact, acknowledged draft version written by the sending editor, atomically with the send. Without approval, preserve the current server draft behavior. UI-005 is not an accepted implementation.
 
