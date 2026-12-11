@@ -8,7 +8,7 @@ Revision 1.7.0 · 2026-12-11
 |---|---|
 | 001–004 | Accepted. v0.3 is the last stable release. Legacy remains an immutable source for future migration. |
 | 005A–G | Complete. 005A is historical SQLite diagnostics. 005B–G cover transfer, runtime, PostgreSQL, schema, storage and verified acceptance. Git baseline is `94cc52592656c1c5ca076bfadd39450254e73f22` on develop/v0.4. |
-| 006 | Technically accepted. Product acceptance remains pending. Feature development is paused and work/006 is a recovery branch. Decide UI-005, verify the approved resolution and complete isolated owner acceptance. Local commit requires explicit authorization. |
+| 006 | Technically accepted. Product acceptance remains pending. Feature development is paused and work/006 is a recovery branch. After environment recovery, evaluate reusable solutions for REV-01–03 and UI-005. Agree the UI-005 contract before implementing or verifying a resolution. Complete isolated owner acceptance. Accepted-branch commit requires explicit authorization. |
 | 007 | Gated. Complete R-004/F-10 and synthetic migration preflight before real-data import. Preserve original Legacy data and verify independent recoverability. Verify exact source reconciliation and GREV-006 at import scale. |
 | 008 | Verify operational backup and restore, including database grants, account isolation, and application usability after restore. |
 | 009 | Complete pinned regression, stability and independent review, resolve release gates for the nine P2 and five DEF, and finish current/Legacy suite separation. |
