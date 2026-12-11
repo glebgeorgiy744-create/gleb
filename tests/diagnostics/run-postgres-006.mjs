@@ -14,6 +14,7 @@ const copy = await mkdtemp(resolve(root, '.tmp', 'postgres-006-'));
 const project = 'gleb-006-' + copy.slice(-6).toLowerCase();
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
+let failure;
 for (const path of ['.dockerignore','Dockerfile','compose.yaml','compose.migrations.yaml','compose.storage.yaml',
   'package.json','package-lock.json','src','public','db/migrations','infra/init-local-secrets.mjs','infra/init-roles.sql']) {
   const dst = resolve(copy, path);
@@ -21,7 +22,7 @@ for (const path of ['.dockerignore','Dockerfile','compose.yaml','compose.migrati
   await cp(resolve(root, path), dst, { recursive: true, errorOnExist: true, force: false });
 }
 const compose = ['compose','-p',project,'-f','compose.yaml','-f','compose.migrations.yaml','-f','compose.storage.yaml'];
-const run = (...args) => execFileSync(docker, [...compose, ...args], { cwd: copy, stdio: 'inherit' });
+const run = (...args) => execFileSync(docker, [...compose, ...args], { cwd: copy, stdio: finishRun.stdio });
 const sql = input => execFileSync(docker, [...compose, 'exec','-T','db','psql','-XAt','-v','ON_ERROR_STOP=1','-U','postgres','-d','gleb'],
   { cwd: copy, input, encoding: 'utf8' }).trim();
 const origin = 'http://127.0.0.1:41738';
@@ -45,9 +46,9 @@ async function send(tab, text) {
   await tab.locator('.bubble-text').filter({ hasText: text }).last().waitFor();
 }
 
-console.log('Synthetic 006 project:', project);
+finishRun.log('Synthetic 006 project:', project);
 try {
-  execFileSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: copy, stdio: 'inherit' });
+  execFileSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: copy, stdio: finishRun.stdio });
   run('run','--rm','migrate');
   run('up','--build','-d','--wait','app');
   await open(page);
@@ -58,7 +59,7 @@ try {
   await create(page, 'Synthetic Beta', 'Second source');
   await page.locator('#draft').fill('Immediately after creation');
   await immediate;
-  console.log('006 F-05 immediately entered draft reached PostgreSQL.');
+  finishRun.log('006 F-05 immediately entered draft reached PostgreSQL.');
   await open(other);
   await row(other, 'Synthetic Alpha').click();
   await row(page, 'Synthetic Alpha').click();
@@ -69,7 +70,7 @@ try {
   await row(page, 'Synthetic Alpha').click();
   await page.locator('.bubble-text').filter({ hasText: 'first tab write' }).waitFor();
   await page.locator('.bubble-text').filter({ hasText: 'second tab write' }).waitFor();
-  console.log('006 confirmed both cross-tab appends after reload.');
+  finishRun.log('006 confirmed both cross-tab appends after reload.');
 
   const ids = await page.evaluate(async () => (await (await fetch('/api/v1/contacts')).json()).contacts
     .map(row => row.contact));
@@ -120,7 +121,7 @@ try {
   await other.getByRole('button', { name: 'Сохранить этот черновик вместо текущего' }).click();
   await other.getByRole('button', { name: 'Сохранить этот черновик вместо текущего' }).waitFor({ state: 'hidden' });
   await draft(other, beta, 'draft beta');
-  console.log('006 F-01 simultaneous competing drafts survived conflict and reload; explicit resolution persisted.');
+  finishRun.log('006 F-01 simultaneous competing drafts survived conflict and reload; explicit resolution persisted.');
   await page.locator('#nav [data-view="profile"]').click();
   await page.locator('#openProfile').click();
   await page.locator('#about').fill('Synthetic profile synchronized');
@@ -142,7 +143,7 @@ try {
   } finally { await clean.close(); }
   await page.locator('#nav [data-view="chats"]').click();
   await other.locator('#nav [data-view="chats"]').click();
-  console.log('006 independent PostgreSQL drafts survived navigation and reload.');
+  finishRun.log('006 independent PostgreSQL drafts survived navigation and reload.');
 
   await row(page, 'Synthetic Alpha').click();
   await row(other, 'Synthetic Alpha').click();
@@ -162,7 +163,7 @@ try {
   await other.locator('#saveContact').click();
   await row(other, 'Synthetic Stale Edit').waitFor();
   assert.equal(sql(`SELECT revision FROM gleb.contacts WHERE contact_id='${alpha}';`), '2');
-  console.log('006 revision conflict retained input and required an explicit new save.');
+  finishRun.log('006 revision conflict retained input and required an explicit new save.');
 
   const editBodies = [];
   await other.route('**/api/v1/contacts/' + alpha, async route => {
@@ -198,7 +199,7 @@ try {
   assert.equal(sql(`SELECT revision FROM gleb.contacts WHERE contact_id='${alpha}';`), '4');
   assert.equal(await row(other, 'Synthetic Latest Name').count(), 1);
   assert.equal(sql(`SELECT count(*) FROM gleb.operations WHERE operation_id='${editBodies[0].operationId}';`), '1');
-  console.log('006 PATCH replay retained the original request and left the newer confirmed revision visible.');
+  finishRun.log('006 PATCH replay retained the original request and left the newer confirmed revision visible.');
 
   const requestBodies = [];
   await other.route('**/api/v1/contacts/' + alpha + '/messages', async route => {
@@ -227,8 +228,8 @@ try {
   assert.equal(sql(`SELECT count(*) FROM gleb.messages WHERE contact_id='${alpha}';`), '3');
   assert.equal(sql(`SELECT encode(body,'hex') FROM gleb.drafts WHERE contact_id='${alpha}';`),
     Buffer.from('retry original', 'utf16le').toString('hex'));
-  console.log('006 response loss and reload reused the original POST body and operation ID.');
-  console.log('006 F-05 same-text server draft remained intact after original-owner consumption and cross-owner recovery.');
+  finishRun.log('006 response loss and reload reused the original POST body and operation ID.');
+  finishRun.log('006 F-05 same-text server draft remained intact after original-owner consumption and cross-owner recovery.');
 
   sql(`INSERT INTO gleb.messages(account_id,contact_id,message_id,sequence,role,body,sent_at_ms)
     SELECT account_id,contact_id,gen_random_uuid(),s,decode('7500','hex'),decode(repeat('4100',800),'hex'),0
@@ -272,8 +273,8 @@ try {
     return { pageReads: reads.length, writeCount: writes.length, replayCount: replay.length,
       readP95Ms: p95(reads), writeP95Ms: p95(writes), replayP95Ms: p95(replay) };
   }, alpha);
-  console.log('006 bounded same-contact workload:', JSON.stringify(workload));
-  console.log('006 F-04 traversed all 1003 initial messages exactly once during concurrent appends and replays.');
+  finishRun.log('006 bounded same-contact workload:', JSON.stringify(workload));
+  finishRun.log('006 F-04 traversed all 1003 initial messages exactly once during concurrent appends and replays.');
   const counts = [0, 1, 49, 50, 51, 100, 101];
   const edges = await other.evaluate(async sizes => {
     const { token } = await (await fetch('/api/v1/session')).json();
@@ -312,7 +313,7 @@ try {
     return result;
   }, edges);
   assert.deepEqual(traversals, counts);
-  console.log('006 F-04 exact cursor traversal sizes:', counts.join(', '));
+  finishRun.log('006 F-04 exact cursor traversal sizes:', counts.join(', '));
 
   const betaMessages = '**/api/v1/contacts/' + beta + '/messages';
   await Promise.all([row(page, 'Synthetic Beta').click(), row(other, 'Synthetic Beta').click()]);
@@ -330,7 +331,7 @@ try {
   }
   assert.equal(operationIds.size, 4);
   assert.equal(sql(`SELECT count(*) FROM gleb.messages WHERE contact_id='${beta}';`), '4');
-  console.log('006 F-03 gated identical and different browser sends committed four distinct operation IDs and messages.');
+  finishRun.log('006 F-03 gated identical and different browser sends committed four distinct operation IDs and messages.');
 
   const creation = [];
   await other.route(/\/api\/v1\/contacts\/[0-9a-f-]+$/, async route => {
@@ -359,7 +360,7 @@ try {
   const recoveredId = creation[0][0].split('/').at(-1);
   assert.equal(sql(`SELECT revision FROM gleb.contacts WHERE contact_id='${recoveredId}';`), '1');
   assert.equal(sql(`SELECT count(*) FROM gleb.operations WHERE operation_id='${creation[0][1].operationId}';`), '1');
-  console.log('006 F-03 recovered contact creation retained UUID, request and later edits; subsequent save updated the same contact.');
+  finishRun.log('006 F-03 recovered contact creation retained UUID, request and later edits; subsequent save updated the same contact.');
 
   await page.locator('#back').click();
   await create(page, 'Synthetic typing', 'Typing fixture');
@@ -396,11 +397,14 @@ try {
   await page.waitForFunction(async id => (await (await fetch('/api/v1/contacts/' + id + '/page')).json()).draft === 'independent input after send', typing);
   assert.equal(await page.locator('#draft').inputValue(), 'independent input after send');
   await page.locator('#back').click();
-  console.log('006 UI-004 ordinary typing advanced a verified draft base and a send preserved newer input.');
+  finishRun.log('006 UI-004 ordinary typing advanced a verified draft base and a send preserved newer input.');
   passed = true;
+} catch (error) {
+  failure = error;
+  throw error;
 } finally {
   await browser.close();
-  const stopped = spawnSync(docker, [...compose,'stop','app','db'], { cwd: copy, stdio: 'inherit' });
+  const stopped = spawnSync(docker, [...compose,'stop','app','db'], { cwd: copy, stdio: finishRun.stdio });
   if (stopped.status !== 0) process.exitCode = 1;
-  finishRun(passed && stopped.status === 0);
+  finishRun(passed && stopped.status === 0, failure);
 }

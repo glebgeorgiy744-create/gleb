@@ -12,6 +12,7 @@ const docker = process.argv[2] ?? 'docker';
 const project = 'gleb-005e-' + randomUUID().slice(0, 8);
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
+let failure;
 const compose = ['compose', '-p', project];
 const image = 'redgate/flyway:13.14.0@sha256:e0631903e07f70a9e4fa841919ff41770f67d78675180d913fc9c7c05d5f8edf';
 const migrations = resolve(root, 'db/migrations');
@@ -42,21 +43,21 @@ const admin = (sql, db = 'gleb') => command([
   ...compose, 'exec', '-T', 'db', 'psql', '-XAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', db,
 ], { input: sql });
 
-console.log('Synthetic project:', project);
+finishRun.log('Synthetic project:', project);
 try {
-  const init = spawnSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: root, stdio: 'inherit' });
+  const init = spawnSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: root, stdio: finishRun.stdio });
   assert.equal(init.status, 0);
   command([...compose, 'up', '-d', '--wait', 'db']);
   const first = await Promise.all([1, 2].map(() => exec(docker, flyway(migrations, 'migrate'), { cwd: root })));
-  for (const { stdout } of first) console.log(stdout.trim());
+  for (const { stdout } of first) finishRun.log(stdout.trim());
   assert.match(first.map(result => result.stdout).join('\n'), /Community/i);
-  console.log(command(flyway(migrations, 'validate')));
-  console.log(command(flyway(migrations, 'info')));
+  finishRun.log(command(flyway(migrations, 'validate')));
+  finishRun.log(command(flyway(migrations, 'info')));
   assert.equal(admin("SELECT string_agg(version, ',' ORDER BY installed_rank) FROM gleb.flyway_schema_history WHERE success AND version IS NOT NULL;"), '1,2,3');
   const migrationCompose = [...compose, '-f', 'compose.yaml', '-f', 'compose.migrations.yaml'];
   command([...migrationCompose, 'config', '--quiet']);
   assert.match(command([...migrationCompose, 'run', '--rm', 'migrate', 'validate']), /Successfully validated 3 migrations/);
-  console.log('Compose migration service validated the same three versions.');
+  finishRun.log('Compose migration service validated the same three versions.');
 
   await mkdir(scratch, { recursive: true });
   await cp(migrations, scratch, { recursive: true });
@@ -74,7 +75,7 @@ try {
   command(flyway(scratch, 'migrate'));
   command(flyway(scratch, 'validate'));
   command(flyway(migrations, 'validate'), { failure: /not resolved locally/i });
-  console.log('Concurrent migrations, history, checksum rejection, transactional rollback, retry and ahead-schema rejection passed.');
+  finishRun.log('Concurrent migrations, history, checksum rejection, transactional rollback, retry and ahead-schema rejection passed.');
 
   const other = '00000000-0000-4000-8000-000000000002';
   const foreign = '00000000-0000-4000-8000-000000000099';
@@ -85,7 +86,7 @@ try {
   command([...compose, 'exec', '-T', 'db', 'sh', '-ec',
     'export PGPASSWORD="$(cat /run/secrets/db_app)"; exec psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U gleb_app -d gleb'],
   { input: assertions });
-  console.log('Application-role privileges, RLS, scoped foreign keys and storage constraints passed.');
+  finishRun.log('Application-role privileges, RLS, scoped foreign keys and storage constraints passed.');
 
   const dump = command([...compose, 'exec', '-T', 'db', 'pg_dump', '-U', 'postgres', '-d', 'gleb']);
   admin('CREATE DATABASE gleb_restore TEMPLATE template0;');
@@ -114,7 +115,7 @@ try {
     SET gleb.account_id='00000000-0000-4000-8000-000000000001';
     SELECT count(*) FROM gleb.contacts;` });
   assert.equal(restored.replace(/\r/g, ''), '0\nSET\n2');
-  console.log('Backup restored to a separate synthetic database with exact bytes and all nine policies.');
+  finishRun.log('Backup restored to a separate synthetic database with exact bytes and all nine policies.');
 
   const accounts = ['00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000004'];
   admin(`INSERT INTO gleb.accounts VALUES ('${accounts[0]}'), ('${accounts[1]}');`);
@@ -148,10 +149,13 @@ try {
     assert.match(output, /ROLLBACK/);
     assert.equal(state(foreign), before, 'Foreign-account data changed');
   }
-  console.log('GREV-004 symmetric real app-role CRUD/RLS checks passed across all nine tables; foreign snapshots unchanged.');
+  finishRun.log('GREV-004 symmetric real app-role CRUD/RLS checks passed across all nine tables; foreign snapshots unchanged.');
   passed = true;
+} catch (error) {
+  failure = error;
+  throw error;
 } finally {
-  const stopped = spawnSync(docker, [...compose, 'stop', 'db'], { cwd: root, stdio: 'inherit' });
+  const stopped = spawnSync(docker, [...compose, 'stop', 'db'], { cwd: root, stdio: finishRun.stdio });
   if (stopped.status !== 0) process.exitCode = 1;
-  finishRun(passed && stopped.status === 0);
+  finishRun(passed && stopped.status === 0, failure);
 }

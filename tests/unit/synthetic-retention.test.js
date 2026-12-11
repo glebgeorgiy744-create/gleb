@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { cleanSyntheticProject, expiredFailures } from '../diagnostics/synthetic-retention.mjs';
+import { cleanSyntheticProject, evidenceDigest, expiredFailures } from '../diagnostics/synthetic-retention.mjs';
 
 const project = 'gleb-006-fixt01';
 const db = `${project}-db-1`;
@@ -56,4 +59,24 @@ test('retain two recent failed or interrupted runs for seven days and keep pinne
   ];
   assert.deepEqual(expiredFailures(records, now).map(item => item.project), ['third']);
   assert.deepEqual(expiredFailures(records.slice(1, 2), 17 * day).map(item => item.project), ['interrupt']);
+});
+
+test('finished transcripts require a project header and outcome, and hashes detect edits', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'gleb-evidence-'));
+  try {
+    const path = join(directory, 'run.log');
+    const header = `Synthetic diagnostic ${project}\n`;
+    assert.throws(() => evidenceDigest(path, project, 'passed'));
+    writeFileSync(path, header + 'partial output\n');
+    assert.throws(() => evidenceDigest(path, project, 'passed'), /incomplete/);
+    assert.match(evidenceDigest(path, project, 'interrupted'), /^[a-f0-9]{64}$/);
+    writeFileSync(path, header + 'checks complete\nDiagnostic result: passed\n');
+    const digest = evidenceDigest(path, project, 'passed');
+    writeFileSync(path, header + 'altered output\nDiagnostic result: passed\n');
+    assert.notEqual(evidenceDigest(path, project, 'passed'), digest);
+    assert.throws(() => evidenceDigest(path, project, 'failed'), /incomplete/);
+  } finally {
+    rmSync(join(directory, 'run.log'), { force: true });
+    rmdirSync(directory);
+  }
 });

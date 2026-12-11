@@ -22,13 +22,14 @@ for (const path of files) {
   await mkdir(resolve(dst, '..'), { recursive: true });
   await cp(resolve(root, path), dst, { recursive: true, errorOnExist: true, force: false });
 }
-const run = (...args) => execFileSync(docker, args, { cwd: copy, stdio: 'inherit' });
+const run = (...args) => execFileSync(docker, args, { cwd: copy, stdio: finishRun.stdio });
 const get = (...args) => execFileSync(docker, args, { cwd: copy, encoding: 'utf8' }).trim();
 const node = (...args) => execFileSync(process.execPath, args, { cwd: copy, stdio: 'inherit' });
 const project = 'gleb-005c-' + copy.slice(-6).toLowerCase();
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
-console.log('Synthetic acceptance copy:', copy);
+let failure;
+finishRun.log('Synthetic acceptance copy:', copy);
 node('infra/init-local-secrets.mjs');
 node('tests/diagnostics/secret-paths-005g.mjs');
 try {
@@ -63,11 +64,14 @@ try {
     '--mount', 'type=bind,source=' + resolve(copy, 'infra/init-local-secrets.mjs') + ',target=/app/init.mjs,readonly',
     '--mount', 'type=bind,source=' + resolve(copy, 'tests/diagnostics/secret-paths-005g.mjs') + ',target=/app/secret-test.mjs,readonly',
     project + '-app', 'node', '/app/secret-test.mjs', '/app/init.mjs');
-  console.log('005C storage-disabled readiness, container boundaries, app role and POSIX secret modes passed.');
+  finishRun.log('005C storage-disabled readiness, container boundaries, app role and POSIX secret modes passed.');
   passed = true;
+} catch (error) {
+  failure = error;
+  throw error;
 } finally {
-  const stopped = spawnSync(docker, ['compose', '-p', project, 'stop'], { cwd: copy, stdio: 'inherit' });
-  finishRun(passed && stopped.status === 0);
+  const stopped = spawnSync(docker, ['compose', '-p', project, 'stop'], { cwd: copy, stdio: finishRun.stdio });
+  finishRun(passed && stopped.status === 0, failure);
   if (stopped.status !== 0) throw Error('Could not stop synthetic 005C services.');
 }
 for (const stage of ['005d','005e','005f']) {

@@ -11,6 +11,7 @@ const docker = process.argv[2] ?? 'docker';
 const project = 'gleb-005d-' + randomUUID().slice(0, 8);
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
+let failure;
 const compose = ['compose', '-p', project];
 const crash = project + '-crash';
 const image = project + '-app';
@@ -21,12 +22,12 @@ const mounts = [
   ...bind('.gleb-local/db-app', '/run/secrets/db_app'),
   ...bind('.gleb-local/db-migrator', '/run/secrets/db_migrator'),
 ];
-const run = (...args) => execFileSync(docker, args, { cwd: root, stdio: 'inherit' });
+const run = (...args) => execFileSync(docker, args, { cwd: root, stdio: finishRun.stdio });
 const get = (...args) => execFileSync(docker, args, { cwd: root, encoding: 'utf8' }).trim();
 const probe = ['node', '/app/diagnostic.mjs'];
 
-console.log('Synthetic project:', project);
-execFileSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: root, stdio: 'inherit' });
+finishRun.log('Synthetic project:', project);
+execFileSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: root, stdio: finishRun.stdio });
 try {
   run(...compose, 'build', 'app');
   run(...compose, 'up', '-d', '--wait', 'db');
@@ -52,13 +53,16 @@ try {
   run(...compose, 'stop', 'db');
   run(...compose, 'up', '-d', '--force-recreate', '--wait', 'db');
   run('run', '--rm', ...mounts, image, ...probe, 'verify');
-  console.log('005D diagnostics passed after SIGKILL recovery and clean container recreation.');
+  finishRun.log('005D diagnostics passed after SIGKILL recovery and clean container recreation.');
   passed = true;
+} catch (error) {
+  failure = error;
+  throw error;
 } finally {
-  const stopped = spawnSync(docker, [...compose, 'stop', 'db'], { cwd: root, stdio: 'inherit' });
+  const stopped = spawnSync(docker, [...compose, 'stop', 'db'], { cwd: root, stdio: finishRun.stdio });
   if (stopped.status !== 0) {
     console.error('Failed to stop synthetic project:', project);
     process.exitCode = 1;
   }
-  finishRun(passed && stopped.status === 0);
+  finishRun(passed && stopped.status === 0, failure);
 }

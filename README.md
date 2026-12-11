@@ -11,7 +11,7 @@ npm.cmd start
 
 Для обычного запуска также можно открыть `start.cmd`. Сервер печатает адрес `http://127.0.0.1:41738/`. Откройте его вручную. Чтобы остановить сервер, нажмите Ctrl+C в том же окне. В Windows также обрабатывается Ctrl+Break. При занятом порте запуск заканчивается с кодом 1 и сообщением с номером порта. Остановка перестаёт принимать новые соединения и даёт активным запросам до двух секунд на завершение. Запуск использует встроенное исполнение TypeScript в Node.js 26.
 
-For editable Modular operation, use the PostgreSQL Compose override documented in [PostgreSQL storage](docs/POSTGRESQL-STORAGE.md). The browser uses IndexedDB for recovery. Editable browser-only mode is available through the isolated synthetic test harness. The original Legacy data stays with its original browser and origin until the approved 007 import.
+For editable Modular operation, follow the [terminal startup and restart procedure](docs/POSTGRESQL-STORAGE.md#development-startup-on-windows). The direct Node launcher is the storage-disabled smoke path. The browser uses IndexedDB for recovery. Editable browser-only mode is available through the isolated synthetic test harness. The original Legacy data stays with its original browser and origin until the approved 007 import.
 
 ## Разработка
 

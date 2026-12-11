@@ -1,10 +1,22 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { appendFileSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
+import { format } from 'node:util';
 
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
 const projectPattern = /^gleb-(005c-[a-z0-9]{6}|005[d-f]-[a-f0-9]{8}|006-[a-z0-9]{6})$/;
 const projectLabel = 'com.docker.compose.project';
+
+export function evidenceDigest(path, project, result) {
+  const content = readFileSync(path);
+  const transcript = content.toString('utf8');
+  if (!transcript.startsWith(`Synthetic diagnostic ${project}\n`) ||
+      (result !== 'interrupted' && !transcript.endsWith(`Diagnostic result: ${result}\n`))) {
+    throw new Error('Missing or incomplete diagnostic transcript');
+  }
+  return createHash('sha256').update(content).digest('hex');
+}
 
 export function expiredFailures(records, now) {
   return records.filter(record => !record.pinned && ['failed', 'interrupted'].includes(record.result))
@@ -69,14 +81,20 @@ export function startSyntheticRun({ root, project, docker }) {
   mkdirSync(state, { recursive: true });
   const command = (...args) => execFileSync(docker, args, { cwd: root, encoding: 'utf8' });
   const ledger = name => join(state, `${name}.json`);
+  const transcript = name => join(state, `${name}.log`);
   const save = record => {
     const temporary = `${ledger(record.project)}.${process.pid}.tmp`;
-    writeFileSync(temporary, JSON.stringify(record, null, 2) + '\n');
+    writeFileSync(temporary, JSON.stringify(record, null, 2) + '\n', { flush: true });
     renameSync(temporary, ledger(record.project));
   };
   const collect = record => {
     if (record.cleaned || existsSync(join(state, `${record.project}.keep`))) return;
     try {
+      if (!record.evidenceSha256 ||
+          evidenceDigest(transcript(record.project), record.project, record.result) !== record.evidenceSha256) {
+        console.error(`Retained ${record.project}: no verified diagnostic transcript`);
+        return;
+      }
       cleanSyntheticProject(record.project, command);
       record.cleaned = true;
       save(record);
@@ -108,6 +126,11 @@ export function startSyntheticRun({ root, project, docker }) {
       } catch (error) {
         if (error.code !== 'ESRCH') throw error;
         Object.assign(record, { result: 'interrupted', ended: Date.now() });
+        const path = transcript(record.project);
+        if (existsSync(path)) {
+          appendFileSync(path, '\nDiagnostic runner interrupted\n', { flush: true });
+          record.evidenceSha256 = evidenceDigest(path, record.project, record.result);
+        }
         save(record);
       }
     }
@@ -120,13 +143,35 @@ export function startSyntheticRun({ root, project, docker }) {
     project, revision: git('rev-parse', 'HEAD'), cwd: root, node: process.version,
     pid: process.pid, started: Date.now(), result: 'running',
   };
+  const path = transcript(project);
+  const output = openSync(path, 'ax');
+  writeSync(output, `Synthetic diagnostic ${project}\nRevision: ${record.revision}\n`);
+  fsyncSync(output);
   save(record);
-  return passed => {
+  const captureError = error => {
+    writeSync(output, String(error.stack ?? error) + '\n');
+    fsyncSync(output);
+  };
+  process.on('uncaughtExceptionMonitor', captureError);
+  const finish = (passed, failure) => {
     Object.assign(record, { result: passed ? 'passed' : 'failed', ended: Date.now() });
+    process.off('uncaughtExceptionMonitor', captureError);
+    if (failure) captureError(failure);
+    writeSync(output, `\nDiagnostic result: ${record.result}\n`);
+    fsyncSync(output);
+    closeSync(output);
+    record.evidenceSha256 = evidenceDigest(path, project, record.result);
     save(record);
     if (passed) collect(record);
     else collectExpired();
   };
+  finish.stdio = ['inherit', output, output];
+  finish.log = (...args) => {
+    writeSync(output, format(...args) + '\n');
+    console.log(...args);
+  };
+  console.log(`Docker diagnostic output: ${path}`);
+  return finish;
 
   function collectExpired() {
     const failed = records.filter(item => ['failed', 'interrupted'].includes(item.result));

@@ -1,5 +1,11 @@
 # Gleb status — revision 1.7.0
 
+## Maintenance closure and startup preparation — 2026-12-11
+
+Batch C was reconciled against fresh volume labels and reference counts and explicit project-scoped successful exit markers. The local .tmp/docker-batch-c-reconciled-2026-12-11 directory contains 75 deletion-ready volumes (6.128 GB), 59 retained or unknown volumes (3.026 GB), and verified copies of the supporting transcripts. No Batch C volume was deleted.
+
+D-052 runners now persist subprocess output and assertion milestones. They flush the result transcript and record its SHA-256 before cleanup. Previously journalled runs without verified transcripts remain retained. Isolated tests cover missing, interrupted, incomplete and altered evidence, active/shared resources and bounded retention. The full live suite was prepared separately for port 41741. It has not been run as part of this closure. Retest still returned HTTP 200 and storage available on 41738; the first acceptance environment remained stopped. The development startup procedure is in docs/POSTGRESQL-STORAGE.md.
+
 ## Docker maintenance — 2026-12-11
 
 Batch A removed 78 fingerprint-matched unused diagnostic app tags. Images decreased from 123 to 45 and image size from 3.219 GB to 3.216 GB. Batch B removed only gleb-006-p2c4ep after checking its preserved exit-0 log and matching Compose snapshot. Seven listed environments were retained pending sufficient project-specific evidence. Docker ended with 44 images, 23 containers and 149 volumes. Volume usage fell from 10.16 GB to 10.11 GB. Both acceptance volume bindings and container states matched their pre-batch metadata. Retest readiness returned HTTP 200 with storage available.

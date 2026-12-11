@@ -10,19 +10,20 @@ const docker = process.argv[2] ?? 'docker';
 const project = 'gleb-005f-' + randomUUID().slice(0, 8);
 const finishRun = startSyntheticRun({ root, project, docker });
 let passed = false;
+let failure;
 const compose = ['compose', '-p', project, '-f', 'compose.yaml', '-f', 'compose.migrations.yaml', '-f', 'compose.storage.yaml'];
-const run = (...args) => execFileSync(docker, args, { cwd: root, stdio: 'inherit' });
+const run = (...args) => execFileSync(docker, args, { cwd: root, stdio: finishRun.stdio });
 const get = (...args) => execFileSync(docker, args, { cwd: root, encoding: 'utf8' }).trim();
 const sql = input => execFileSync(docker, [...compose, 'exec', '-T', 'db', 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'gleb'],
-  { cwd: root, input, stdio: ['pipe', 'inherit', 'inherit'] });
+  { cwd: root, input, stdio: ['pipe', ...finishRun.stdio.slice(1)] });
 const account = '00000000-0000-4000-8000-000000000001';
 const runProbe = (...args) => run('run', '--rm', '--network', project + '_database',
   '--mount', 'type=bind,source=' + resolve(root, 'tests/diagnostics/postgres-005f.mjs') + ',target=/app/check.mjs,readonly',
   '--mount', 'type=bind,source=' + resolve(root, '.gleb-local/db-app') + ',target=/run/secrets/db_app,readonly',
   project + '-app', 'node', '/app/check.mjs', ...args);
 
-console.log('Synthetic project:', project);
-execFileSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: root, stdio: 'inherit' });
+finishRun.log('Synthetic project:', project);
+execFileSync(process.execPath, ['infra/init-local-secrets.mjs'], { cwd: root, stdio: finishRun.stdio });
 try {
   run(...compose, 'up', '--build', '-d', '--wait', 'db');
   run(...compose, 'build', 'app');
@@ -31,7 +32,7 @@ try {
       { cwd: root, encoding: 'utf8', timeout: 12000 });
     assert.equal(failed.status, 1, failed.stdout + failed.stderr);
     assert.match(failed.stderr, /Gleb could not start/);
-    console.log('Rejected incompatible startup:', label);
+    finishRun.log('Rejected incompatible startup:', label);
   }
   rejectStartup('unmigrated');
   run(...compose, 'run', '--rm', 'migrate');
@@ -78,14 +79,14 @@ try {
   run(...compose, 'restart', 'app');
   run(...compose, 'up', '-d', '--wait', 'app');
   assert.equal((await fetch(endpoint + 'ready')).status, 200);
-  console.log('GREV-002 effective privileges, non-ownership, non-BYPASSRLS, startup refusal and recovery passed.');
+  finishRun.log('GREV-002 effective privileges, non-ownership, non-BYPASSRLS, startup refusal and recovery passed.');
   run(...compose, 'stop', 'db');
   const unavailable = await fetch(endpoint + 'ready', { signal: AbortSignal.timeout(2200) });
   assert.equal(unavailable.status, 503);
   assert.equal((await fetch(endpoint + 'health')).status, 200);
   run(...compose, 'up', '-d', '--wait', 'db');
   assert.equal((await fetch(endpoint + 'ready')).status, 200);
-  console.log('Storage readiness failed within its bound during outage and recovered while liveness stayed up.');
+  finishRun.log('Storage readiness failed within its bound during outage and recovered while liveness stayed up.');
   sql(`INSERT INTO gleb.contacts (account_id, contact_id, name)
     SELECT '${account}', ('10000000-0000-4000-8000-' || lpad(i::text,12,'0'))::uuid, decode('4100','hex')
     FROM generate_series(1,100) i;
@@ -95,8 +96,11 @@ try {
     WHERE c.contact_id::text LIKE '10000000-%'; `);
   runProbe('workload');
   passed = true;
+} catch (error) {
+  failure = error;
+  throw error;
 } finally {
-  const stopped = spawnSync(docker, [...compose, 'stop', 'app', 'db'], { cwd: root, stdio: 'inherit' });
+  const stopped = spawnSync(docker, [...compose, 'stop', 'app', 'db'], { cwd: root, stdio: finishRun.stdio });
   if (stopped.status !== 0) process.exitCode = 1;
-  finishRun(passed && stopped.status === 0);
+  finishRun(passed && stopped.status === 0, failure);
 }
