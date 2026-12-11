@@ -12,6 +12,7 @@ export const APP_PORT = 41738;
 const MAX_HEADER_BYTES = 8 * 1024;
 
 interface ServerOptions {
+  syntheticCompatibility?: boolean;
   service?: ContactService;
   storageReady?: () => Promise<boolean>;
   headerTimeoutMs?: number;
@@ -20,6 +21,7 @@ interface ServerOptions {
 }
 
 export async function createGlebServer({
+  syntheticCompatibility,
   service,
   storageReady,
   headerTimeoutMs = 5_000,
@@ -55,7 +57,8 @@ export async function createGlebServer({
       checkRequest(request, host, 'http://' + host);
 
       if (request.url?.startsWith('/api/')) {
-        await handleApi(request, response, { service, storageReady, token, bodyTimeoutMs, operationTimeoutMs }, connection.signal);
+        await handleApi(request, response, { service, storageReady, token, bodyTimeoutMs, operationTimeoutMs,
+          syntheticCompatibility }, connection.signal);
         return;
       }
 

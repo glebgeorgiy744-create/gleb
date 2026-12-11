@@ -25,6 +25,7 @@ for (const [label, raw] of [['повреждённый JSON', brokenJson], ['н�
 test('отказ записи сообщения сохраняет старую историю и черновик', async ({ page }) => {
   await open(page, JSON.stringify(sample));
   await page.getByRole('button', { name: /Альфа/ }).click();
+  await expect.poll(async () => JSON.parse((await stored(page))!).active).toBe('c_alpha');
   const before = await stored(page);
   await refuseWrites(page);
   await page.locator('#draft').fill('Сообщение при отказе');
@@ -107,6 +108,7 @@ test('фото контакта устанавливается, заменяет
   await page.locator('#config').click();
   await page.locator('#removeContactPhoto').click();
   await page.locator('#saveContact').click();
+  await expect(page.locator('#saveContact')).toBeHidden();
   await page.reload();
   await page.getByRole('button', { name: /Альфа/ }).click();
   await expect(page.locator('#config img')).toHaveCount(0);

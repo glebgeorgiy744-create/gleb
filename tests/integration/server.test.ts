@@ -13,6 +13,30 @@ import { fixtureId, fixtureName, temporaryContactService } from '../fixtures/con
 const contact = '/api/v1/contacts/' + fixtureId;
 const messages = contact + '/messages';
 
+test('F-08 accepts the maximum escaped editor payload while retaining the message limit', async t => {
+  const service = temporaryContactService();
+  let received: unknown;
+  service.createContact = async (id, input) => {
+    received = input;
+    return { kind: 'updated', contact: { id, name: input.name, revision: 0, details: input.details } };
+  };
+  const { port } = await start(t, { service });
+  const headers = await mutationHeaders(port);
+  const input = {
+    operationId: 'escaped_payload', expectedRevision: 0, name: '\uD800'.repeat(120),
+    details: { source: '\u0000'.repeat(4000), character: '\uD800'.repeat(4000),
+      history: '\uDC00'.repeat(4000), localAbout: '😀'.repeat(2000), mode: 'ru', useProfile: true },
+  };
+  for (const localAbout of [input.details.localAbout, '\u0000'.repeat(4000)]) {
+    const update = { ...input, details: { ...input.details, localAbout } };
+    const body = JSON.stringify(update);
+    assert.ok(Buffer.byteLength(body) > MAX_BODY_BYTES);
+    assert.equal((await send(port, contact, { method: 'POST', headers, body })).status, 200);
+    assert.deepEqual(received, update);
+    problem(await send(port, messages, { method: 'POST', headers, body }), 413, 'body_too_large');
+  }
+});
+
 interface Reply {
   status: number;
   headers: IncomingHttpHeaders;

@@ -17,5 +17,5 @@ export function asHttpError(error: unknown): HttpError {
 
 export function commitUnknown(): HttpError {
   return new HttpError(503, 'commit_unknown',
-    'Mutation outcome is unknown. Retry with the original operation ID, method, target and payload.');
+    'Mutation outcome is unknown. Retry with the original operation ID (if supplied), method, target and payload.');
 }

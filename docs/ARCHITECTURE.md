@@ -1,10 +1,26 @@
 # Gleb — архитектура и интеграции
 
-Версия документа: 1.6.0
-Обновлено: 2026-12-10  
-Статус: 001–004 приняты; 005B принята; 005C согласован владельцем. Фактические результаты — STATUS.md.
+Revision 1.7.0 · 2026-12-11
 
-## 1. Известное состояние
+## Current v0.4 implementation
+
+Native JavaScript frontend and strict TypeScript Node.js 26.15.0 HTTP server. PostgreSQL 18.7 and pg 8.23.1 provide authoritative persistent storage. Docker Compose keeps the app on host loopback and PostgreSQL on an internal network. Flyway Community 13.14.0 is adopted with validated V1–V3 migrations. The administrator, migrator and application roles are separate. Readiness verifies supported migrations, effective privileges and compatible security controls. The application cannot migrate the schema.
+
+Account-scoped foreign keys and row-level security enforce ownership. The adapter binds trusted account context transaction-locally on its borrowed PostgreSQL connection. Traffic and storage checks preserve transaction isolation, revision checks, monotonic deadlines, cancellation, and handling of ambiguous COMMIT. POST/PATCH replays use the same immutable operation ID and committed ledger result. UTF-16LE BYTEA retains exact JavaScript code units, including lone surrogates.
+
+The frontend uses a native IndexedDB recovery journal with mutations, drafts and metadata. Enqueue commits before dispatch. Receipt recording and consumption of the exact local draft version are atomic. Cache refresh and cross-tab notification failures cannot reverse durable outcomes. Preferences use durable per-field ordering and conditional PUT. Web Locks coordinate local resource access. History uses server-confirmed pages and exclusive cursors, without a persistent history cache. Editing requires verified PostgreSQL readiness and an available journal. Editable browser-only compatibility is synthetic test scope.
+
+Experimental imports use verified batch activation. Ambiguous source material and provenance remain inspectable. Known draft versions are contained by owner/contact/stamp. Witnessless containment holds affected pre-existing input and pending work once without assigning an imported identity. New independent input remains eligible. Original Legacy data is outside this recovery path.
+
+**Current owner corrections.** A continued same-owner edit inherits the confirmed base only from its exact durable predecessor. Stale contact edits require explicit confirmation before replacement, with the original form preserved. UI-005 remains open. The existing send contract preserves the stored server draft when exact ownership cannot be proved.
+
+**Proposal requiring owner approval.** Return an opaque version token with each server draft and PATCH receipt. An optional send token identifies an acknowledged draft written by the sending editor. Under the contact lock, atomically insert the message and consume the stored draft only on an exact token match. Record the original outcome in the idempotency ledger so replay cannot clear later input. Add a new versioned migration and test stale tokens, exact text reuse, cross-tab edits, response loss and replay. No contract or schema change has been authorized for UI-005.
+
+**Deployments and recovery.** The current local trust model is single-account oriented. Broader remote or multi-device use requires separate authorization and security review. R-004, Legacy source reconciliation and preservation, 008 operational restore, and 009 release verification remain gates. Repository evidence includes the PostgreSQL schema, storage, 006 design and owner correction documents under docs/.
+
+The numbered sections below retain their original anchors. Historical implementation descriptions record their named stages. Requirements in §§1.5–1.6 and later release obligations still apply.
+
+## 1. Historical architecture and retained requirements
 
 Последний стабильный релиз — v0.3 (08.12.2026), исходник `gleb-messenger-prototype.html`. В разработке v0.4 (`develop/v0.4`): 001–004 технически приняты; коммит 004 `eaae6d674ca832cf99b7bdc3eac904fafd9def33` подтверждён по отчёту. Локальный backend реализован; frontend пока использует localStorage. Постоянное хранилище и LLM отсутствуют. 005A — историческая диагностика SQLite; по решению пользователя SQLite заменена на PostgreSQL до создания рабочей БД. 005B — диагностика завершена и принята по отчёту; Владелец утвердил 005C. Коммит приложения 004 остаётся базой кода; на входе в 005C HEAD был `33da6173931972a7d6487aa826561d1644b89e57`. Подробности — STATUS, ROADMAP и TESTING.
 
@@ -29,7 +45,7 @@
 
 Node.js 26.15.0, npm 11.21.3, Git 2.56.1 — установленные версии по диагностике. Рабочий чат указал PostgreSQL 18.7 на момент своей проверки; это не подтверждение актуальности или установки. Зафиксировать точные версии драйвера, Flyway и образов после отдельного согласования и проверки совместимости в целевом окружении. TypeScript не заменяет runtime-валидацию. SQLite и node:sqlite заменены; не поддерживать две СУБД. ORM, Redis и микросервисы не нужны без обоснованного сценария. Выбор LLM, голосовых и видео API открыт.
 
-### 1.3. Локальная архитектура и ограничения этапов
+### 1.3. Historical architecture before PostgreSQL implementation
 
 - Локальная эксплуатация: приложение и PostgreSQL в Docker Compose, один HTTP origin, публикация приложения только на `127.0.0.1:41738` хоста. Внутреннюю привязку HTTP в контейнере можно изменить для этого, сохранив loopback хоста. БД только во внутренней сети Docker, порт БД не публиковать. Хостинг, домен и удалённый доступ не входят в v0.4.
 - Разделение UI, прикладной логики и постоянного хранения; отдельные модули контактов/персонажей, переписки, профиля, настроек, хранилища, миграции и резервирования. Не реализовывать заранее модули памяти, обучения и звонков.
@@ -87,7 +103,7 @@ Node.js 26.15.0, npm 11.21.3, Git 2.56.1 — установленные верс
 - Перед внедрением — диагностика Docker, Compose, WSL 2, виртуализации, ресурсов ноутбука и среды Codex. 005B завершён по отчёту; первичная установка и настройка инфраструктуры в 005C требуют отдельного согласования плана. Последующие рутинные запуски в рамках утверждённой политики — AGENTS.md и DECISIONS D-041. См. §1.7.
 - Регистрация, пароли, авторизация, управление сессиями пользователей, переключение аккаунтов, PWA, удалённый доступ и облачная инфраструктура вне v0.4. Модель изоляции проверять двумя синтетическими аккаунтами. Не создавать таблицы будущих памяти, обучения и звонков заранее.
 
-### 1.7. Рабочее окружение (005B, перенос и координация)
+### 1.7. Historical host handoff and retained recovery precautions
 
 По отчётам Codex: Windows 11 Pro x64 26H2 build 26300.9974, AMD Ryzen 5 5600H (12 логических процессоров), 15,35 ГиБ RAM, около 237 ГиБ свободного диска на момент проверки. Firmware virtualization включена по диагностике; SLAT и готовность гипервизора требуют проверки на хосте (флаг SLAT false в сессии, CIM/systeminfo недоступны). `wsl.exe` присутствует, но WSL не установлен по диагностике; Docker/Compose, PostgreSQL, Flyway и `pg` не обнаружены. Node 26.15.0, npm 11.21.3, Git 2.56.1; точные версии образов, драйвера и Flyway пока открыты. На момент диагностики порты 41738–41740, 5432–5433, 2375–2376 не прослушивались; не считать это постоянной гарантией. 005C не начат.
 

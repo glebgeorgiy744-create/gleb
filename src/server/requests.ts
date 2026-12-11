@@ -40,7 +40,8 @@ function tooLarge(): HttpError {
   return new HttpError(413, 'body_too_large', 'Request body is too large.');
 }
 
-export async function readJson(request: IncomingMessage, timeoutMs: number, disconnect: AbortSignal): Promise<unknown> {
+export async function readJson(request: IncomingMessage, timeoutMs: number, disconnect: AbortSignal,
+  maxBytes = MAX_BODY_BYTES): Promise<unknown> {
   const contentType = request.headersDistinct['content-type'];
   if (contentType?.length !== 1 || !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(contentType[0])) {
     throw new HttpError(415, 'unsupported_media_type', 'Content-Type must be application/json.');
@@ -49,7 +50,7 @@ export async function readJson(request: IncomingMessage, timeoutMs: number, disc
   if (length && (length.length !== 1 || !/^\d+$/.test(length[0]))) {
     throw new HttpError(400, 'invalid_length', 'Invalid Content-Length.');
   }
-  if (length && Number(length[0]) > MAX_BODY_BYTES) throw tooLarge();
+  if (length && Number(length[0]) > maxBytes) throw tooLarge();
 
   const deadline = AbortSignal.timeout(timeoutMs);
   const bytes = await new Promise<Buffer>((resolve, reject) => {
@@ -70,7 +71,7 @@ export async function readJson(request: IncomingMessage, timeoutMs: number, disc
     }
     function onData(chunk: Buffer) {
       total += chunk.length;
-      if (total > MAX_BODY_BYTES) fail(tooLarge());
+      if (total > maxBytes) fail(tooLarge());
       else chunks.push(chunk);
     }
     function onEnd() {

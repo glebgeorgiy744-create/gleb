@@ -2,12 +2,12 @@ import { validStoredState } from './validation.js';
 
 export const KEY = 'gleb_messenger_v02';
 
-export function createStorage(getStorage = () => window.localStorage) {
+export function createStorage(getStorage = () => window.localStorage, key = KEY) {
   function load() {
     let rawStorage = null;
     let storageProblem = '';
     try {
-      rawStorage = getStorage().getItem(KEY);
+      rawStorage = getStorage().getItem(key);
     } catch {
       storageProblem = 'Браузер не предоставил доступ к локальному хранилищу. Разрешите доступ и перезагрузите страницу.';
     }
@@ -25,7 +25,8 @@ export function createStorage(getStorage = () => window.localStorage) {
 
   function write(snapshot) {
     try {
-      getStorage().setItem(KEY, JSON.stringify(snapshot));
+      if (!validStoredState(snapshot)) return false;
+      getStorage().setItem(key, JSON.stringify(snapshot));
       return true;
     } catch {
       return false;

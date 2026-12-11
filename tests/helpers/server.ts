@@ -41,7 +41,7 @@ export const test = base.extend<object, { server: void }>({
         'Cache-Control': 'no-store',
       }).end(html);
     });
-    const modular = await createGlebServer();
+    const modular = await createGlebServer({ syntheticCompatibility: true });
     try {
       await listen(legacy, legacyPort);
       await listen(modular, modularPort);

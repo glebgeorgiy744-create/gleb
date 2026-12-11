@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 
 const modules = [
-  'app', 'state', 'storage', 'validation', 'contacts', 'messages', 'profile', 'settings', 'photos',
+  'app', 'state', 'storage', 'backend', 'drafts', 'local-outbox', 'preferences-sync', 'validation',
+  'recovery-store', 'mutation-coordinator', 'persistent-drafts', 'conversation-history',
+  'contacts', 'messages', 'profile', 'settings', 'photos',
   'ui/dom', 'ui/list', 'ui/contacts', 'ui/chat', 'ui/settings', 'ui/recovery',
 ];
 

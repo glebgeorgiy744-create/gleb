@@ -1,6 +1,6 @@
 # PostgreSQL application storage — GLEB-04-005F
 
-The backend uses the [005E schema and ER diagram](POSTGRESQL-SCHEMA.md). The storage adapter implements the existing contact and conversation routes. Profile, settings, photos, and drafts have schema and isolation coverage from 005E and no backend routes in the current contract. Frontend switching is 006 and Legacy import is 007.
+The backend uses the [005E schema and ER diagram](POSTGRESQL-SCHEMA.md). This document records the accepted 005 storage contract. The 006 additions cover contact listing and creation, bounded conversation pages, drafts, profile text and settings. See [FRONTEND-006.md](FRONTEND-006.md) for their contracts. Photos remain device-local pending R-004. Legacy import remains in 007.
 
 Run the isolated, synthetic diagnostics from the repository root with Docker Desktop running. Stop any other Gleb app listening on port 41738 before launching the runner. Pass the absolute Docker executable path as the first argument if it is absent from PATH.
 

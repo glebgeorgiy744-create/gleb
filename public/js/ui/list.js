@@ -1,7 +1,7 @@
 import { $, avatar, esc } from './dom.js';
 import { filterContacts } from '../contacts.js';
 
-export function createList(model, { openChat, openCard, renderSettings }) {
+export function createList(model, { openChat, openCard, renderSettings, contactPreview = () => undefined }) {
   const { screen } = model;
 
   const timeFormat = new Intl.DateTimeFormat('ru', {hour: '2-digit', minute: '2-digit'});
@@ -17,7 +17,7 @@ export function createList(model, { openChat, openCard, renderSettings }) {
     if (screen.currentView === 'profile') return renderSettings();
     const isChats = screen.currentView === 'chats';
     const query = $('search').value.trim();
-    const visible = filterContacts(model.data.contacts, query, isChats);
+    const visible = filterContacts(model.data.contacts, query, isChats, contactPreview);
     const list = $('list');
     list.replaceChildren();
     if (!visible.length) {
@@ -25,7 +25,7 @@ export function createList(model, { openChat, openCard, renderSettings }) {
       return;
     }
     for (const c of visible) {
-      const last = c.messages.at(-1);
+      const last = contactPreview(c.id) ?? c.messages.at(-1);
       const preview = isChats ? last?.text || 'Новый контакт' : c.source || '';
       const row = document.createElement('div');
       row.className = 'contact-row' + ((screen.page === 'chat' && c.id === screen.activeId || screen.page === 'card' && c.id === screen.cardId) ? ' selected' : '');

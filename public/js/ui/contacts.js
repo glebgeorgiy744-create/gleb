@@ -2,7 +2,8 @@ import { $, avatar, esc, icon, iconButton, photoMarkup, show } from './dom.js';
 import { updateContact } from '../contacts.js';
 import { resizeProfilePhoto } from '../photos.js';
 
-export function createContacts(model, { openChat, openCard, openEditor, render, save }) {
+export function createContacts(model, { openChat, openCard, openEditor, render, saveContact, pendingContact,
+  recoveredCreation, finishEditor, backend }) {
   const { screen } = model;
 
   function renderContactCard() {
@@ -36,6 +37,10 @@ export function createContacts(model, { openChat, openCard, openEditor, render, 
   function renderEditor() {
     const index = model.data.contacts.findIndex(item => item.id === screen.editing);
     const c = model.data.contacts[index];
+    const editorKey = 'gleb006-creation-editor';
+    const editor = !c && (sessionStorage.getItem(editorKey) ?? crypto.randomUUID());
+    if (editor) sessionStorage.setItem(editorKey, editor);
+    let bound = c ?? recoveredCreation(editor);
     show(`<section class="panel editor-panel" aria-labelledby="editorTitle">
       ${iconButton('cancel', 'back', 'Назад')}
       <h2 id="editorTitle">${c ? 'Настройки контакта' : 'Новый контакт'}</h2>
@@ -71,9 +76,13 @@ export function createContacts(model, { openChat, openCard, openEditor, render, 
       </div></section>`);
 
     const fields = ['name', 'source', 'character', 'history', 'mode', 'localAbout'];
-    for (const key of fields) $(key).value = c?.[key] || (key === 'mode' ? 'ru' : '');
+    let revision = bound?.revision;
+    let conflictRevision;
+    const initial = bound;
+    for (const key of fields) $(key).value = initial?.[key] || (key === 'mode' ? 'ru' : '');
+    const displayed = Object.fromEntries(fields.map(key => [key, $(key).value]));
     const useProfile = $('useProfile');
-    useProfile.checked = c?.useProfile ?? true;
+    useProfile.checked = initial?.useProfile ?? true;
     function updateProfileLabels() {
       $('localAboutLabel').textContent = useProfile.checked
         ? 'Дополнительная информация обо мне' : 'Индивидуальная информация обо мне';
@@ -123,31 +132,105 @@ export function createContacts(model, { openChat, openCard, openEditor, render, 
     };
 
     $('cancel').onclick = $('cancel2').onclick = () => {
+      if (editor) sessionStorage.removeItem(editorKey);
       screen.page = screen.editorFrom;
       render();
       if (screen.page === 'card') $('cardEdit')?.focus();
     };
-    saveButton.onclick = () => {
-      const data = Object.fromEntries(fields.map(key => [key, $(key).value.trim()]));
-      if (!data.name) {
+    async function submit(retry) {
+      const data = Object.fromEntries(fields.map(key => [
+        key, $(key).value === displayed[key] ? initial?.[key] ?? displayed[key] : $(key).value,
+      ]));
+      if (!data.name.trim() && !retry) {
         alert('Укажи имя контакта');
         $('name').focus();
         return;
       }
-      const showChat = (!c && screen.currentView !== 'contacts') || screen.editorFrom === 'chat';
-      const { contact: updated, snapshot } = updateContact(model.data, c, data, useProfile.checked, photo, showChat);
-      if (!save(snapshot)) {
+      if (!retry && (data.name.length > 120 || ['source','character','history','localAbout'].some(key => data[key].length > 4000))) {
+        photoStatus.textContent = 'Имя может содержать до 120 символов, остальные текстовые поля — до 4000.';
         return;
+      }
+      const showChat = (!c && screen.currentView !== 'contacts') || screen.editorFrom === 'chat';
+      const { contact: updated, snapshot } = updateContact(model.data, bound, data, useProfile.checked, photo, showChat);
+      if (!retry && conflictRevision !== undefined) {
+        if (!confirm('Контакт изменился. Всё равно заменить его данными из этой формы?')) return;
+        revision = conflictRevision;
+        conflictRevision = undefined;
+      }
+      saveButton.disabled = true;
+      changePhoto.disabled = removePhoto.disabled = true;
+      let saved;
+      try {
+        saved = await saveContact(updated, bound && { ...bound, revision }, snapshot, retry, editor);
+      } catch (error) {
+        if (saveButton.isConnected) {
+          renderRecovery();
+          if (error.message === 'write_failed') alert('Не удалось сохранить данные в браузере. Правки остались в форме.');
+          if (error.code === 'revision_conflict') {
+            conflictRevision = Number.isSafeInteger(error.revision) ? error.revision : undefined;
+            photoStatus.textContent = 'Контакт изменён в другой вкладке. Правки остались в форме. Открой контакт заново для проверки или подтверди замену.';
+          } else {
+            photoStatus.textContent = error.code === 'pending_operation'
+              ? 'Сначала повтори исходное сохранение без изменений.'
+              : 'Не удалось сохранить контакт. Правки остались в форме.';
+          }
+        }
+        return;
+      } finally {
+        saveButton.disabled = changePhoto.disabled = removePhoto.disabled = false;
+      }
+      if (!saveButton.isConnected) return;
+      if (retry) {
+        if (saved) {
+          bound = saved;
+          revision = saved.revision;
+          if (editor) await finishEditor(saved);
+        }
+        photoStatus.textContent = saved ? 'Исходная операция подтверждена. Текущие правки остались в форме.'
+          : 'Исходная операция уже разрешена в другой вкладке.';
+        renderRecovery();
+        return;
+      }
+      if (editor) {
+        await finishEditor(saved);
+        sessionStorage.removeItem(editorKey);
       }
       if (!c && screen.currentView === 'contacts') {
-        openCard(updated.id);
+        openCard(saved.id);
         return;
       }
-      if (showChat) screen.activeId = updated.id;
-      screen.page = showChat ? 'chat' : screen.editorFrom;
+      if (showChat) return openChat(saved.id);
+      screen.page = screen.editorFrom;
       render();
       if (screen.page === 'card') $('cardEdit')?.focus();
-    };
+    }
+    saveButton.onclick = () => void submit();
+    const recovery = document.createElement('span');
+    function renderRecovery() {
+      recovery.replaceChildren();
+      if (backend?.journalIsStale()) {
+        const reread = document.createElement('button');
+        reread.type = 'button';
+        reread.className = 'btn';
+        reread.textContent = 'Перечитать записи восстановления';
+        reread.onclick = async () => {
+          try { await backend.reload(); }
+          catch { photoStatus.textContent = 'Записи восстановления недоступны. Повтори проверку.'; }
+          renderRecovery();
+        };
+        recovery.append(reread);
+      }
+      for (const entry of pendingContact(bound?.id)) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn';
+        retry.textContent = 'Повторить исходное сохранение';
+        retry.onclick = () => void submit(entry);
+        recovery.append(retry);
+      }
+    }
+    saveButton.before(recovery);
+    renderRecovery();
   }
   return { renderContactCard, renderEditor };
 }

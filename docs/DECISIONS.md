@@ -1,8 +1,23 @@
 # Gleb — журнал решений и открытых вопросов
 
-Версия документа: 1.6.0
-Обновлено: 2026-12-10  
-Статус: сохранены D-001–040 и реестры R/SREV/DEF; добавлены D-041–045 (организация полномочий, ревью, обучение, синхронизация, длительная пауза). Редакция 1.6.0 принята владельцем для работы в согласованных границах. Фактические разрешения и результаты — TASK.md и STATUS.md.
+Revision 1.7.0 · 2026-12-11
+
+## Current decision index
+
+| Ref | Classification | Decision or boundary |
+|---|---|---|
+| D-046 | Accepted | Primarily personal AI messenger with occasional use by a few additional users. Preserve integrity, restart recovery, idempotency, drafts and account isolation. Prefer confirmed UI updates. |
+| D-047 | Accepted | Use the implemented PostgreSQL/Flyway architecture and native IndexedDB recovery coordinator. Editable browser compatibility is synthetic-only. Retain ambiguous experimental material with provenance and block its dispatch. |
+| D-048 | Accepted technical disposition | 005 accepted and committed. Owner accepted 006 technically and lifted its review HOLD after closure of F-11/F-13. This did not complete product acceptance. |
+| D-049 | Observed product disposition | Owner acceptance identified UI-001–006. The final correction run addressed UI-001–004 and UI-006; UI-005 was reproduced and remains open. |
+| D-050 | Proposal | Add an acknowledged server draft version token and consume that exact server draft atomically with send. See ARCHITECTURE. Separate owner approval required. |
+| D-051 | Accepted 2026-12-11 | Permit verified local recovery packages and equivalent checked working-branch commits and explicit single-branch pushes to the existing private Gleb repository. Verify the baseline, sanitize the allowlisted payload, check staged scope and remote SHA, and preserve acceptance gates and accepted refs. Feature development is paused. |
+
+The standing routine authority policy D-041–042 was accepted on 2026-12-10. Existing task boundaries and platform permissions apply. Accepted-branch 006 commit authority is pending. D-051 authorizes recovery checkpoints on working branches. This revision neither approves UI-005 implementation nor authorizes 007, real-data import, publication or release.
+
+**Current debt and gates.** Preserve R-001–008, SREV-001–007, GREV-001–010 and DEF-001–005. R-001–003 and R-005 are addressed in relevant 006 paths with release verification still due. R-004/F-10 must close before real-data migration. Track frontend type-check coverage under R-006. R-007's intended canary failure and ordinary visual pass are recorded; retain the historical transient visual discrepancy as a stability observation. R-008 and remaining current-versus-historical suite separation are due in 009. Preserve all nine P2 and five DEF release obligations. The five current Modular DEF assertions passed; the historical Legacy failures remain visible. GREV-006 import-scale checks stay in 007, operational recovery and restore in 008, and full SREV stability and release evidence in 009.
+
+The numbered sections preserve decision history, alternatives and original finding identifiers. Historical dispositions are evidence for their dates. The current index, TASK and STATUS govern active work.
 
 ## 1. Правила ведения
 
@@ -177,7 +192,7 @@
 
 Все девять P2 из двух ревью обязательны к устранению и проверке до v0.4. Все прежние обязательства сохраняются, DEF-001–005 остаются открытыми на обеих реализациях. Всего 15 записей R/SREV (9 P2, 6 P3); остаток R-007 входит в эти 15. Исправление 005–007 ещё не подтверждено. SQLite-специфичные требования адаптируются к PostgreSQL без ослабления критериев.
 
-## 5. Противоречия и неопределённости
+## 5. Historical contradictions and uncertainties
 
 - **Частота vs форма исправления:** прежний набор опций смешивал два измерения. D-007 заменяет прежнюю классификацию, но не саму идею настройки.
 - **Сохранение записей:** перенесённая сводка называла отказ от аудио и видео предложением. Более позднее решение главного чата уточняет отсутствие постоянной полной аудиозаписи; видео и полная расшифровка остаются открытыми. Голосовые сообщения не равны записи звонка.
@@ -188,7 +203,7 @@
 - **Образовательный профиль:** динамическая оценка утверждена как цель, а точность автоматического измерения CEFR не установлена.
 - **Источники:** прежние ответы иногда называли заинтересованность пользователя или предложения «утверждёнными». В текущей редакции такие пункты отмечены как цели/предложения, если явного согласования недостаточно. Это консервативная классификация, не отмена намерений пользователя.
 
-## 6. Источники и пределы проверки
+## 6. Historical sources and verification limits
 
 - История главного чата (08–09.12.2026), включая прямые формулировки пользователя.
 - Доступный контекст «02. Разработка»: отчёт о Git и v0.3; не независимая проверка.

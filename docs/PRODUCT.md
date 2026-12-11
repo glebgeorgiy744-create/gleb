@@ -1,8 +1,16 @@
 # Gleb — концепция продукта
 
-Версия документа: 1.6.0
-Обновлено: 2026-12-10  
-Статус: Требования P-01–20 и инварианты интерфейса v0.3 без изменений относительно 1.5.0. Редакция 1.6.0 подготовлена для синхронизации; размещение не подтверждено.
+Revision 1.7.0 · 2026-12-11
+
+## Current product scope
+
+**Accepted.** Gleb is primarily a personal AI messenger for the owner, with occasional use by a few additional users. Apply proportionate safeguards while preserving data integrity, ordinary restart recovery, idempotency, persistent drafts and account isolation. Prefer server-confirmed UI updates. AI conversation, learning and calls remain future product work outside v0.4.
+
+Editable production requires the approved local PostgreSQL setup. Modular browser-only editing exists for isolated synthetic regression testing. Legacy data remains untouched until separately authorized migration. Unreleased experimental recovery records with ambiguous provenance are retained for controlled inspection. The app blocks automatic and derived dispatch without requiring automated recovery of those formats.
+
+**Product acceptance remains pending.** 006 technical acceptance is recorded separately from owner UI testing. UI-005 can restore the stored prefix of a successfully sent draft because the existing API cannot prove exact version ownership. Keep that data until the owner approves a safe version-aware contract. See ARCHITECTURE and TASK. Contact and profile photos remain device-local pending R-004, which must be completed before real-data migration.
+
+The original requirements P-01–20 and v0.3 behavior below are retained. Longer-term scenarios and integration ideas are product direction. The current roadmap controls when they may be implemented.
 
 ## 1. Назначение
 

@@ -1,4 +1,224 @@
-# Status — 2026-12-10
+# Gleb status — revision 1.7.0
+
+## Recovery checkpoint — 2026-12-11
+
+Feature development is paused. The owner authorized a local recovery snapshot, a checked work/006 checkpoint and a push of that working branch to the existing private origin. The package manifest and separate historical SQLite manifest were verified and all 48 allowlisted source files reconstructed byte-for-byte before this documentation update. Product acceptance remains pending. See D-051.
+
+## Reconciled state — 2026-12-11
+
+**Observed during consolidation.** Branch develop/v0.4 at 94cc52592656c1c5ca076bfadd39450254e73f22. Index empty. The worktree contains the uncommitted 006 implementation, owner UI corrections and three historical SQLite diagnostic files. The raw Legacy HTML blob is 942896ed516c10bbb2668b85d9533311659e6d4b. The isolated retest endpoint returned ready with storage available. This documentation pass adds only the eight consolidated Markdown files. No tests were rerun as part of this pass.
+
+**Accepted decisions.** 005 is technically accepted and committed. The 005C runtime commit is `20a40ce`, 005D diagnostics `3877cdc`, 005E schema and migrations `1de5fb1`, and 005F/005G accepted baseline `94cc525`. Owner accepted 006 technically, lifted HOLD and closed F-11/F-13. Product acceptance is still pending. Commit authorization for 006 and approval for UI-005 implementation or 007 are pending.
+
+**Latest product evidence.** The 006 owner corrections addressed UI-001–004 and UI-006. UI-005 partial-draft restoration remains reproducible on navigation, reload and a second tab. The proposed server contract is recorded in ARCHITECTURE. The focused owner correction archive SHA-256 is `f42308eaa95a795b0aaa03872999ae383a39f92cd31ac4a9d6a2a3eb024c488d`. The earlier targeted technical acceptance archive SHA-256 is `dfe3b24379e74927fff4b963f1d25856eb275494710221a08ea675ada7d27a42`. These identify different snapshots.
+
+**Verification limits.** Technical acceptance combined independent patch and manifest inspection, eight controlled witnessless probes, management reconstruction and pinned developer tests. Independent reviewers did not repeat the complete native IndexedDB or live PostgreSQL suite. The latest owner correction suite passed typecheck, 60 unit, 12 HTTP and 13 focused browser tests, with 85 full browser passes and five expected Legacy failures. Ordinary visual tests passed, the R-007 canary failed as intended, and both live diagnostic commands passed. Earlier transient visual discrepancies and harness failures remain recorded below.
+
+## Historical verification, handoffs and limitations
+
+Run results below belong to their named snapshots. Old HOLD markers and restart instructions are historical.
+
+
+## 006 owner acceptance corrections — 2026-12-11
+
+Product acceptance remains pending. The owner-reported UI-001–006 findings and the [UI-005 server contract proposal](docs/006-OWNER-ACCEPTANCE.md) are recorded. The original owner instance was inspected then stopped with its database and profile retained. UI-005 was reproduced on navigation, reload and a second tab. The precursor server draft remains visible under the accepted contract. UI-005 needs owner approval before changing that contract.
+
+The UI-004 regression failed before correction (exit 1). The predecessor Chromium/PostgreSQL probes recorded 40 pixels of notification label overlap at 320 px and an overwrite on the second stale Save without confirmation. The first live probe reproduced UI-005 before its later settings-navigation step timed out. The separate second probe completed settings and contact-edit reproduction (exit 0).
+
+Pinned final checks passed typecheck, 60 unit tests, 12 HTTP integration tests, 13 focused browser tests, eight visual checks, mandatory PostgreSQL and expanded live diagnostics (exit 0). Full regression exited 1 with 85 browser passes, including all five original Modular DEF assertions, and only the five historical Legacy failures. The R-007 canary exited 1 with its one intended failure. The first expanded diagnostic passed the new typing scenario but failed an older fixture count. Moving the extra contact after those assertions preserved the original assertions and the unchanged application passed the rerun.
+
+The separate owner retest project `gleb-006-retest-e6bd94ad` is running on loopback port 41738. The live smoke check passed with zero contacts and verified manual inspection, the local photo warning and five layout scales at 320 px. Startup and checklist are in `.tmp/owner-retest-006/ACCEPTANCE.md`. The first owner acceptance database and browser profile are retained.
+
+## 006 technical acceptance — 2026-12-11
+
+The owner accepted 006 and lifted HOLD. F-11 and F-13 are closed. Independent review verified the 14 manifest payloads and passed eight modeled containment combinations. The reviewer lacked the intermediate source needed for exact full-snapshot replay and did not independently repeat native IndexedDB or PostgreSQL execution. Management reported exact reconstruction and 71 unit and HTTP passes on Node 22.16.0.
+
+Before adding these acceptance records, all 96 working-tree source hashes matched the accepted manifest using its line-ending normalization where applicable. HEAD was `94cc52592656c1c5ca076bfadd39450254e73f22` with an empty index. The pinned evidence includes 59 unit and 12 HTTP integration passes, 82 browser passes including all Modular DEF assertions, five expected historical Legacy failures, eight visual passes, the intended R-007 failure, and both live PostgreSQL checks passing. The 006 commit awaits owner authorization.
+
+The local synthetic owner instance uses Compose project `gleb-006-owner-861a969f` and loopback port 41738. Flyway applied migrations 1–3, storage readiness returned HTTP 200, and an isolated Chromium smoke check loaded the app with zero contacts. Startup and manual checks are in `.tmp/owner-acceptance-006/ACCEPTANCE.md`. The 41-path commit list is in `.tmp/006-commit-files.txt`.
+
+## 006 witnessless draft containment — 2026-12-11
+
+HOLD pending acceptance. Management verified the two preceding containment scenarios and reported 71 ordinary unit and HTTP passes on Node 22.16.0. The remaining witnessless F-13 regression reproduced automatic PATCH dispatch before correction (exit 1). The final test verifies zero automatic dispatch, blocked retry of pre-existing pending work, independently entered input after reopening, and separate export of held data and the reappearing source. No original draft identity is inferred.
+
+The pinned Node 26.15.0 run passed typecheck, 59 unit and 12 HTTP integration tests, and 27 focused Chromium tests. Authorized synthetic network cleanup retained all 136 named volumes. 006 remains uncommitted. 007 remains gated, including R-004 before real-data migration.
+
+Full regression exited 1 with 82 browser passes, including all five original Modular DEF assertions, and only the five historical Legacy failures. Ordinary visual parity exited 0 with eight passes. The R-007 canary exited 1 with its one intended failure. Mandatory PostgreSQL and expanded live Chromium diagnostics each exited 0.
+
+## 006 logical draft-version containment — 2026-12-11
+
+HOLD pending acceptance. F-13 quarantine follows the recorded owner, contact and stamp even when a newer draft occupies the active slot. Pending derived mutations are quarantined in the same transaction, excluding them from ordinary draft synchronization. Confirmed receipts and recovery material are retained. The importer leaves witnessless versions unresolved without inferring an identity from active input.
+
+The F-11 predecessor probes failed in both reviewer orderings on v2 and v3 (exit 1). The pinned final source passed the four cases and the witnessless-marker test. Typecheck, 59 unit tests, 12 HTTP integration tests and 27 focused Chromium tests passed. Keep 006 uncommitted and 007 gated, with R-004 mandatory before real-data migration.
+
+Full regression exited 1 with 82 browser passes, including all five original Modular DEF assertions, and only the five historical Legacy failures. Ordinary visual parity exited 0 with eight passes. The R-007 canary exited 1 with its one intended failure. Mandatory PostgreSQL and expanded live Chromium diagnostics each exited 0. Authorized synthetic network cleanup retained all 131 named volumes.
+
+The first full run also encountered the previously observed conversation visual discrepancy. The ordinary visual run passed with unchanged tolerances.
+
+## 006 final imported-draft containment — 2026-12-11
+
+HOLD pending focused acceptance. The owner accepted F-12 and the F-13 preference provenance correction. The remaining F-13 draft change quarantines the affected logical version and preserves original material and confirmed receipts. The durable claim rejects operations derived from that version. A fresh independent draft persists in the active slot. The F-11 regression failed for both v2 and v3 on the predecessor (exit 1) and passed on the final source.
+
+Node 26.15.0 typecheck, 56 unit tests, 12 HTTP integration tests and 27 focused Chromium tests passed. The pinned evidence is supplied with the focused patch. Previously authorized synthetic network cleanup retained all 126 existing named volumes. Keep 006 uncommitted and 007 gated, with R-004 mandatory before real-data migration.
+
+Full regression exited 1 with 82 browser passes, including all five Modular DEF assertions, and only the five historical Legacy failures. Ordinary visual parity exited 0 with eight passes. The R-007 canary exited 1 with its one intended failure. Mandatory PostgreSQL and expanded live Chromium diagnostics each exited 0 on the pinned environment.
+
+The first canary run also failed the conversation visual assertion (5 pixels at a limit of 2). The unchanged rerun produced only the intended failure.
+
+## 006 product scope and final corrections — 2026-12-11
+
+HOLD pending focused independent review. The [approved product scope](docs/006-COORDINATION-DESIGN.md#approved-product-scope) preserves ordinary recovery and requires controlled handling of ambiguous experimental records. F-12 journal rereading is available even when a missed notification leaves the cache apparently current. F-13 checks inherited provenance before dispatch. F-11 covers the derived replacement and a subsequent independent intention. See [traceability](docs/006-REVIEW-CORRECTIONS.md#product-scope-and-final-corrections).
+
+| Verification | Exit | Observed result |
+|---|---:|---|
+| Predecessor provenance probe / supplied F-13 probe | 1 / 0 | New derived-dispatch regression failed on the predecessor. Supplied reappearing-source probe dispatched zero requests on the final source. |
+| Typecheck, unit, HTTP integration | 0 each | Node 26.15.0, 54 unit and 12 HTTP integration passes. |
+| Focused Chromium | 0 | 27 passed. |
+| Full regression | 1 | 82 browser passes, including all five original Modular DEF assertions. Only the five historical Legacy assertions failed. |
+| Visual parity / R-007 canary | 0 / 1 | Eight passed normally. The canary produced its one intentional failure. |
+| Mandatory PostgreSQL / expanded live Chromium | 0 / 0 | Both passed on the pinned PostgreSQL 18.7 and Flyway Community 13.14.0 environment. |
+
+Docker Desktop was initially stopped. The installed per-user application was launched for acceptance and the authorized synthetic network cleanup retained all 121 existing volumes. Physical storage loss and browser eviction remain untested. F-10/R-004 precedes real-data migration. 006 remains uncommitted and 007 remains gated.
+
+## 006 durable ordering and migration eligibility — 2026-12-11
+
+HOLD remains pending focused acceptance. The owner accepted F-05. The [traceability record](docs/006-REVIEW-CORRECTIONS.md#durable-ordering-and-migration-eligibility) covers F-11, F-12 and F-13. HEAD remains `94cc52592656c1c5ca076bfadd39450254e73f22` on `develop/v0.4`, index empty. Legacy remains raw blob `942896ed516c10bbb2668b85d9533311659e6d4b`. The shared durable completion rule, accepted backend and SQL migrations are preserved.
+
+| Verification | Exit | Observed pinned-runtime result |
+|---|---:|---|
+| Root-cause predecessor replay | 1 each | Four focused unit failures and five browser failures reproduced. |
+| Supplied F-13 reproduction | 1 before, 0 after | One stale PUT and server value `dark` became zero PUTs, server value `light` and quarantined recovery. |
+| Typecheck, unit and HTTP integration | 0 each | Typecheck passed, followed by 53 unit and 12 integration passes on Node 26.15.0. |
+| Targeted Chromium | 0 | 27 passed, including durable journal reread and four v2/v3 browser reopen cases. |
+| Full regression | 1 | 82 browser passes including all five original Modular DEF assertions. Only the five historical Legacy assertions failed. Total 147 passes. |
+| Visual parity | 0 | Eight passed at unchanged tolerances. |
+| R-007 canary | 1 | Seven passed. The deliberately injected late console error caused the single failure. |
+| Mandatory `npm.cmd run test:postgres` | 0 | All synthetic 005C–005F acceptance stages passed on PostgreSQL 18.7 and Flyway Community 13.14.0. |
+| Expanded `node tests/diagnostics/run-postgres-006.mjs` | 0 | Live Chromium and PostgreSQL passed, including original POST/PATCH identities, competing drafts and traversal of all 1,003 initial records during appends. |
+
+The supplied ZIP SHA-256 is `71d8f1d52224e9c0045ce698a66e0404659583bc4d229a430151f73c43f1f15e`. Its inspected synthetic script and command output accompany the review package. The tests use native IndexedDB and synthetic faults. Physical storage loss and browser eviction remain untested. F-10/R-004 remains mandatory before real-data migration. 006 remains uncommitted and 007 remains gated.
+
+## 006 root-cause correction — 2026-12-11
+
+HOLD remains pending focused acceptance. The [responsibility audit and traceability](docs/006-REVIEW-CORRECTIONS.md#root-cause-correction) covers all coordinator post-commit effects, field outcomes, authoritative draft observation and the import activation barrier. A recoverable local snapshot verified 43 working-tree paths byte for byte before editing. The predecessor ZIP SHA-256 is `7edd5df735e562c8978a0d8dc7b7a302066469601a4f0c433134e8fe7c06c5df`. HEAD remains `94cc52592656c1c5ca076bfadd39450254e73f22` on `develop/v0.4`, with no staged changes and no changes to Legacy or the SQL migrations.
+
+| Verification | Exit | Observed pinned-runtime result |
+|---|---:|---|
+| Predecessor fault probes | 1 each | Nine unit failures with one fault-free control pass. Both native IndexedDB batch activation checks failed on the predecessor. |
+| Typecheck, unit and HTTP integration | 0 each | Typecheck passed, followed by 49 unit and 12 integration passes on Node 26.15.0. |
+| Targeted Chromium | 0 | 22 passed, including both source orders and aborted final activation followed by a restart. |
+| Full regression | 1 | 77 browser passes including all five original Modular DEF assertions. Only the five historical Legacy assertions failed. Total 138 passes. |
+| Visual parity | 0 | Eight passed at unchanged tolerances. |
+| R-007 canary | 1 | Seven passed. The deliberately injected late console error caused the single failure. |
+| Mandatory `npm.cmd run test:postgres` | 0 | All synthetic 005C–005F acceptance stages passed on PostgreSQL 18.7 and Flyway Community 13.14.0. |
+| Expanded `node tests/diagnostics/run-postgres-006.mjs` | 0 | Live Chromium and PostgreSQL passed, including original POST/PATCH identity, competing drafts and traversal of all 1,003 initial records during appends. Bounded synthetic p95 latency was 7.4 ms for reads, 11.3 ms for appends and 8.2 ms for replays. |
+
+An initial targeted development run failed two cases because the synthetic legacy message included an unsupported fixture field. The corrected fixtures use valid legacy records and pass. The PostgreSQL preflight removed only previously authorized stopped synthetic containers and unused project networks, retaining all 106 named volumes present at that point. The tests use controlled failures and native browser transactions. Physical storage loss and browser eviction remain untested. F-10/R-004 remains mandatory before real-data migration. 006 remains uncommitted and 007 remains gated.
+
+## 006 residual post-refactor corrections — 2026-12-11
+
+HOLD pending focused independent acceptance. The owner accepted closure of F-03, F-04 and F-07. The corrections and reproducible test cases for F-05, F-06, F-11, F-12 and F-13 are in [residual finding traceability](docs/006-REVIEW-CORRECTIONS.md#residual-post-refactor-corrections). The retained predecessor ZIP matches the independent SHA-256 `0c383f778b91707aaa0ef56839bf7e40b636836ac1b26022dd769ffc9c1dc743`. HEAD remains `94cc52592656c1c5ca076bfadd39450254e73f22` on `develop/v0.4`, the index is empty, the migrations are unchanged and Legacy retains raw blob `942896ed516c10bbb2668b85d9533311659e6d4b`.
+
+| Verification | Exit | Observed pinned-runtime result |
+|---|---:|---|
+| Predecessor reproductions | 1 each | Four unit probes and three initial Chromium probes failed before editing. The expanded run against the retained predecessor reproduced eight Chromium failures. |
+| Typecheck, unit and HTTP integration | 0 each | Node 26.15.0. Typecheck passed, followed by 39 unit and 12 integration passes. |
+| Targeted Chromium | 0 | 20 passed, including native IndexedDB import staging, changed source, lost quiescence, old unresolved marker and restart after retirement, plus visible composer and preference outcomes. |
+| Full regression | 1 | 75 browser passes, including all five original Modular DEF assertions. Only the five historical Legacy assertions failed. Total 126 passes. |
+| Visual parity | 0 | Eight passed at unchanged tolerances. |
+| R-007 canary | 1 | Seven passed. The deliberately injected late console error caused the single failure. |
+| Expanded `node tests/diagnostics/run-postgres-006.mjs` | 0 | PostgreSQL 18.7 and Flyway Community 13.14.0. Verified live cross-tab writes, drafts, original POST/PATCH identities and exact traversal of all 1,003 initial records during appends. This run measured p95 8.5 ms for reads, 15.1 ms for appends and 8.2 ms for replays in the bounded synthetic sample. |
+| Mandatory `npm.cmd run test:postgres` | 0 | Synthetic 005C–005F acceptance passed on the final source, including storage privilege/startup recovery and two-account isolation. |
+
+An initial typecheck caught an implicit `any` in the new browser assertion. The corrected test passed typecheck in the final suite. Two PostgreSQL acceptance attempts stopped at 005E and 005F because Docker's address pool was exhausted. Authorized cleanup removed only stopped synthetic containers and unused project networks. The first cleanup retained all 93 existing named volumes. The second cleanup retained all 102 volumes, including synthetic volumes created by the intervening runs.
+
+The browser fault cases use native IndexedDB with controlled transport or injected storage-boundary failures. Physical storage loss and browser eviction remain untested. Keep the existing server-draft ownership boundary and the F-10/R-004 pre-migration gate. No 006 commit or work on 007.
+
+## 006 post-refactor corrections — 2026-12-11
+
+HOLD pending focused independent implementation review. The predecessor ZIP digest matches the independent review at `9dc04f535c5bb1721cf9277965a61f03fd7708779afae235ac515c6777bf1619`. See [F-03–F-07 and F-11–F-13 traceability](docs/006-REVIEW-CORRECTIONS.md#post-refactor-corrections). The IndexedDB architecture, accepted backend implementation, migrations, dependency manifests, original DEF assertions and visual tolerances are preserved. Legacy remains blob `942896ed516c10bbb2668b85d9533311659e6d4b`.
+
+| Verification | Exit | Observed pinned-runtime result |
+|---|---:|---|
+| Typecheck, unit and HTTP integration | 0 each | Node 26.15.0. 35 unit and 12 HTTP tests passed. |
+| Full regression | 1 | 67 browser checks passed, including all five original Modular DEF assertions and the current IndexedDB and coordination cases. Only the five historical Legacy assertions failed. Total 114 passes. |
+| Ordinary visual parity | 0 | Eight passed at the original tolerances. |
+| R-007 canary | 1 | Seven passed. The intended late console error caused the one failure. |
+| Mandatory `npm.cmd run test:postgres` | 0 | All stages passed on PostgreSQL 18.7 and Flyway Community 13.14.0. |
+| Expanded `node tests/diagnostics/run-postgres-006.mjs` | 0 | Passed with recovered creation and later edits using the same UUID, original-effect POST/PATCH retries, same-text server draft preservation, and exact traversal of all 1,003 initial records during concurrent appends. |
+
+Predecessor runs failed on the reproduced unit, browser and migration assertions. The late-history probe held receipt application while releasing a newer list summary. Its first harness attempt used the Legacy port and was corrected before the predecessor comparison. Real IndexedDB tests use controlled responses or fault injection for quota and malformed records. Physical storage failure and browser eviction remain untested. The independently reviewed predecessor used Node 22.16.0 and could not run its browser or PostgreSQL suites. Current pinned results are developer verification pending re-review.
+
+The server draft policy remains conservative because the accepted API cannot prove cross-client logical ownership. R-004 remains mandatory before importing real data, and 007 remains gated. The working tree is uncommitted on `develop/v0.4`.
+
+## 006 approved IndexedDB refactor verification — 2026-12-11
+
+HOLD pending independent implementation review. The [approved design](docs/006-COORDINATION-DESIGN.md) was recorded before implementation. The application uses native IndexedDB for recovery intentions, exact draft versions, receipts and metadata. Production editing requires ready PostgreSQL and available recovery storage. Editable compatibility is enabled only by the synthetic test server. The accepted backend storage implementation and migrations are unchanged from the second-cycle snapshot. Legacy retains blob `942896ed516c10bbb2668b85d9533311659e6d4b`.
+
+| Verification | Exit | Observed pinned-runtime result |
+|---|---:|---|
+| Typecheck, unit and HTTP integration | 0 each | Node 26.15.0. 26 unit and 12 HTTP tests passed. |
+| Full regression | 1 | 60 browser passes, including all five original Modular DEF assertions. Only historical Legacy DEF-001–005 failed. Total 98 passes. |
+| Real IndexedDB and targeted coordination specs | 0 | Ten passed, including aborted enqueue and receipt, blocked upgrade, interrupted import, preference capture and synthetic compatibility recovery across the local write boundary. |
+| Ordinary visual parity | 0 | Eight passed at the original tolerances. |
+| R-007 canary | 1 | Seven passed. The intended late console error caused the one failure. |
+| Mandatory `npm.cmd run test:postgres` | 0 | All stages passed on PostgreSQL 18.7 and Flyway Community 13.14.0. |
+| Expanded `node tests/diagnostics/run-postgres-006.mjs` | 0 | Replayed original POST/PATCH identities, preserved a newer confirmed revision and a same-text server draft, recovered a committed contact creation then edited the same UUID, and traversed all 1,003 initial records during concurrent appends. |
+
+Earlier live attempts exited 1 while the fixture waited on both conflicting draft requests behind a shared resource lock, then while a draft conflict notification remained attached to a replaced composer. The fixture now gates the first request before observing the second, and conflict feedback follows the active chat. An earlier full regression exposed a compatibility fixture that captured its baseline before asynchronous navigation had persisted. The fixture now waits for that write and retains the original assertion on the entire snapshot.
+
+The IndexedDB abort tests use real browser transactions with controlled transport or fault injection. They do not simulate browser eviction or physical power loss. Preference adversarial interleavings use controlled responses. Acknowledgment preserves server drafts because the accepted API cannot establish cross-client ownership from a text hash. Track server draft versioning before multi-device deployment. R-004 remains mandatory before importing real data. No commit was created, and 007 remains gated.
+
+## 006 second correction cycle — 2026-12-11
+
+HOLD pending independent re-review. The reviewed predecessor ZIP digest matches `d601d179e1a77809a6b5d482539243dbbf3e50f4119ea1074d5cb8a2aea1ddd3`. Both accepted-backend and Legacy provenance remain anchored at `94cc52592656c1c5ca076bfadd39450254e73f22`. See [F-01–12 traceability](docs/006-REVIEW-CORRECTIONS.md#second-correction-cycle).
+
+Before the corresponding fixes, the local predecessor unit run exited 1 on shared compatibility draft input, draft version loss, preference validation rejection and acknowledgment mismatch. Controlled predecessor browser probes exited 1 with three reproduced failures, covering stale visible history, the empty initial-page gap and the nondurable profile reversal. A separate predecessor probe observed identical-send deduplication, rejection of a different independent send and a new ID created from a stale recovery payload. The independent re-review supplies additional controlled probes and its runtime limits.
+
+| Verification | Exit | Observed pinned-runtime result |
+|---|---:|---|
+| Typecheck, unit and HTTP integration | 0 each | Node 26.15.0. 25 unit and 12 HTTP tests passed. |
+| Full regression | 1 | 55 browser checks passed, including all five original Modular DEF assertions. Only five historical Legacy assertions failed. Total 92 passes. |
+| Targeted Modular coordination | 0 | All five controlled browser scenarios passed on the final source. |
+| Ordinary visual parity | 0 | Eight passed with the original tolerances. |
+| R-007 late-error canary | 1 | Seven passed and the intended synthetic late-error assertion failed. |
+| Mandatory `npm.cmd run test:postgres` | 0 | All stages passed on the isolated retry. The preceding run exited 1 on the unchanged idle-header timing assertion. |
+| Expanded 006 PostgreSQL browser diagnostic | 0 | PostgreSQL 18.7 and Flyway Community 13.14.0. Four gated identical/different browser sends committed with four distinct operation IDs, and explicit recovery preserved the earlier operation identity and subsequent editor input. The test traversed 1,003 initial messages exactly once during concurrent appends. |
+
+Earlier live attempts exited 1 on a locator that assumed identical text occurred once, a failure notification lost during background rendering, and exhausted Docker address pools. The locator now permits identical visible results and the SQL assertions verify both writes. Failure feedback follows the active conversation. Cleanup removed stopped synthetic containers and unused networks under existing authority, retaining all 65 volumes. Earlier visual reruns captured the chat entry animation during a redundant render. The corrected navigation reconciles changed snapshots and skips unchanged re-renders. Visual assertions stayed intact.
+
+The preference interleavings and malformed acknowledgments use controlled responses. After changing cross-tab compatibility draft cleanup to a version-specific acknowledgment, typecheck, unit, HTTP and the five targeted browser checks were repeated. The live restart probe resets tab session state in the retained browser profile. This does not exercise deleting site data or a different origin. R-004 remains mandatory before real-data migration, and 007 remains gated on 006 acceptance.
+
+## 006 correction cycle — 2026-12-11
+
+HOLD pending focused independent re-review. F-01–12 are registered in [006-REVIEW-CORRECTIONS.md](docs/006-REVIEW-CORRECTIONS.md). The predecessor ZIP digest matches the independent review. The branch remains at the accepted 005 baseline, Legacy HTML retains blob `942896ed516c10bbb2668b85d9533311659e6d4b`, and the 006 changes remain uncommitted.
+
+| Command or suite | Exit | Observed result |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | Node 26.15.0. |
+| `npm.cmd run test:unit` and `npm.cmd run test:integration` | 0 each | 17 unit and 12 HTTP tests passed. |
+| `npm.cmd run test:all` | 1 | 53 browser checks passed, including all five original Modular DEF assertions. Only historical Legacy DEF-001–005 failed. Combined with unit and HTTP, 82 checks passed. |
+| Focused Modular app, storage and coordination specs | 0 | 17 passed after the contact editor was updated to preserve unchanged strings through form normalization. |
+| Modular visual parity with `GLEB_R007_CANARY=1` | 1 | Seven passed and one failed as intended on the synthetic late console error. |
+| Ordinary Modular visual parity | 0 | Eight passed. |
+| `npm.cmd run test:postgres` | 0 | Mandatory 005C–005F acceptance passed against PostgreSQL 18.7 and Flyway Community 13.14.0. |
+| `node tests/diagnostics/run-postgres-006.mjs` | 0 | Overlapping sends, exact POST/PATCH recovery, immediate and competing drafts, revision conflict and exact cursor traversals passed. The concurrent workload traversed all 1,003 initial messages and separately checked the seven boundary sizes. Page reads, same-contact appends and replays measured p95 at 9.2, 10.3 and 7.1 ms in this synthetic run. |
+
+Earlier browser attempts exited 1. They exposed a contact-list binding collision, contact editor scope error, immediate reload races and scale control ordering. The compatibility send journal now covers reload during a queued write. The photo regression waits for editor confirmation and retains the original reload assertion. The first expanded PostgreSQL browser attempt exited 1 after the test edited a draft before its initial read confirmed the baseline. The regression now waits for that baseline in the ordinary edit path and tests immediate typing separately. A mandatory PostgreSQL retry exited 1 on Docker subnet exhaustion. Only stopped synthetic containers and unused networks were removed under existing authorization, with all 52 volumes present before and after that cleanup.
+
+The uncertainty and stale-response probes use controlled requests. The live retry run resets the tab session to exercise recovery from origin-local storage. It does not simulate clearing site data or switching browser profiles. The preference response-loss and reversal checks use injected responses. R-004 photo persistence and validation remain a 007 pre-migration gate. Independent acceptance, import-scale workloads, operational recovery and release obligations remain at their assigned gates.
+
+## 006 implementation verification — 2026-12-11
+
+The accepted 005F/005G baseline is local commit `94cc52592656c1c5ca076bfadd39450254e73f22` on `develop/v0.4`. The 006 changes remain in the working tree for acceptance. The original Legacy HTML still hashes to Git blob `942896ed516c10bbb2668b85d9533311659e6d4b`.
+
+| Check | Exit | Observed result |
+| --- | ---: | --- |
+| `npm run typecheck` | 0 | TypeScript passed on Node 26.15.0. |
+| `npm run test:all` | 1 | 10 unit, 11 HTTP and 50 browser tests passed, including all eight visual checks and the five existing Modular DEF tests. The only failures were historical Legacy DEF-001–005. Output retained in `.tmp/006-regression-final-2.log`. |
+| `node tests/diagnostics/run-postgres-006.mjs` | 0 | Playwright and PostgreSQL 18.7 verified cross-tab appends, independent drafts across reload and a fresh browser context, shared profile text, explicit revision-conflict recovery and original-operation POST/PATCH retries after response loss. Output retained in `.tmp/006-postgres-browser-pass.log`. |
+
+For GREV-006 the persistent frontend uses 50-message pages and indexed contact previews. With 1,000 messages of 800 UTF-16 units, 30 reads, 20 same-contact appends and 20 replays measured p95 latencies of 14.1, 11.6 and 6.9 ms respectively. This is a local synthetic sample. Import-scale verification remains in 007. Photo storage and decoding constraints remain open under R-004 in 006/007. Existing recovery and R-008 gates remain in 008 and 009.
 
 ## Baseline and handoff
 

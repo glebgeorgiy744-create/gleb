@@ -440,6 +440,11 @@ button.settings-row:hover { background: var(--tint); }
 @media (max-width: 360px) {
   .scale-slider { gap: var(--s1); margin-inline: calc(-1 * var(--s2)); }
 }
+@media (max-width: 430px) {
+  .settings-row:has(.settings-choice) > :nth-child(2) { grid-column: 2 / -1; }
+  .settings-row .settings-choice { grid-column: 1 / -1; }
+  .settings-row > span { overflow-wrap: anywhere; }
+}
 .scale-example { margin: 0 0 var(--s4); padding: var(--s3); border-radius: var(--r-control); background: var(--soft); }
 .scale-sheet form .btn { width: 100%; }
 .settings-choice input:checked + span { background: var(--tint); color: var(--blue); font-weight: var(--semibold); }

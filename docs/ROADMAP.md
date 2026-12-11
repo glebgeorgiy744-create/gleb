@@ -1,10 +1,26 @@
 # Gleb — дорожная карта и состояние
 
-Версия документа: 1.6.0
-Обновлено: 2026-12-10  
-Статус: 001–004 приняты; 005B принята; 005C разрешён владельцем и выполняется. Фактические результаты — STATUS.md.
+Revision 1.7.0 · 2026-12-11
 
-## 1. Текущее состояние
+## Active roadmap
+
+| Stage | Current status and gate |
+|---|---|
+| 001–004 | Accepted. v0.3 is the last stable release. Legacy remains an immutable source for future migration. |
+| 005A–G | Complete. 005A is historical SQLite diagnostics. 005B–G cover transfer, runtime, PostgreSQL, schema, storage and verified acceptance. Git baseline is `94cc52592656c1c5ca076bfadd39450254e73f22` on develop/v0.4. |
+| 006 | Technically accepted. Product acceptance remains pending. Feature development is paused and work/006 is a recovery branch. Decide UI-005, verify the approved resolution and complete isolated owner acceptance. Local commit requires explicit authorization. |
+| 007 | Gated. Complete R-004/F-10 and synthetic migration preflight before real-data import. Preserve original Legacy data and verify independent recoverability. Verify exact source reconciliation and GREV-006 at import scale. |
+| 008 | Verify operational backup and restore, including database grants, account isolation, and application usability after restore. |
+| 009 | Complete pinned regression, stability and independent review, resolve release gates for the nine P2 and five DEF, and finish current/Legacy suite separation. |
+| 010 | Owner-authorized v0.4 release after 009. |
+
+**Maintenance.** Playwright success-artifact cleanup, failed-run retention and interrupted-run handling remain open. No automatic cleanup of previously retained diagnostics, copies, backups or named volumes. Before a long pause or host reinstall, verify recovery of Git history and working changes, preserve Legacy origin/profile and owner-controlled exports, and record a reproducible start and restore procedure. Keep scoped Docker maintenance, review archive organization, bounded agent repository access, and clean-environment recovery testing on the roadmap. Keep smooth UI animations as deferred product work. Organizational experiments remain deferred until after v0.4.
+
+Operational recovery in 008 must demonstrate a restore onto an isolated target with tested database ownership, grants and account isolation. Keep original Legacy data independently recoverable throughout migration and validation. A Git copy or retained Docker volume alone does not establish recoverability of user data.
+
+The following sections preserve the earlier roadmap, prior Git anchors, planned work and gate rationale. Their dated status tables and resume instructions are historical.
+
+## 1. Historical roadmap through 1.6.0
 
 | Параметр | Состояние по доступному отчёту |
 |---|---|
@@ -33,7 +49,7 @@
 | GLEB-04-003 | Модульный frontend | Технически принят после независимого ревью; промежуточный коммит подтверждён по отчёту |
 | GLEB-04-004 | Локальный backend | Технически принят после независимого ревью; промежуточный коммит подтверждён по отчёту |
 | GLEB-04-005 | PostgreSQL, контейнеры, модель данных и миграции | В работе: 005A историческая диагностика SQLite завершена; 005B принята; 005C согласован |
-| GLEB-04-006 | Интеграция, черновики, конфликты, повторная отправка | Запланирован |
+| GLEB-04-006 | Интеграция, черновики, конфликты, повторная отправка | Technically accepted. Product acceptance and authorized local commit pending. |
 | GLEB-04-007 | Перенос данных v0.3 | Запланирован |
 | GLEB-04-008 | Резервирование и восстановление | Запланирован |
 | GLEB-04-009 | Комплексные тесты, независимое ревью и ручная приёмка | Запланирован |
@@ -119,7 +135,7 @@
 
 Эти исторические последовательности не являются действующим планом ближайших этапов; текущие приоритеты приведены выше. Очерёдность последующих функций остаётся открытой. Предложено не делать видеозвонки обязательным MVP, но это пока не решение. Образовательная цель должна учитываться при определении MVP; конкретный минимальный состав и приоритеты требуют согласования.
 
-## 4. Ближайшие задачи и открытые вопросы
+## 4. Historical near-term tasks and open questions
 
 - Синхронизировать редакцию 1.6.0 в источниках ChatGPT и рабочем репозитории; 1.4.0 размещена, восемь файлов зафиксированы в Git по отчёту; размещение 1.5.0/1.6.0 не подтверждено. Сверить локальные TASK/STATUS и изменения до фиксации новой редакции; сохранить неизвестные здесь локальные сведения.
 - 005B принят. Согласовать 005C одним ограниченным планом: подготовка окружения, проверка виртуализации, установка/настройка и версии инструментов, допустимые действия и критерии успеха. Продолжить 005C–G с адаптацией требований SREV к PostgreSQL, устранением остаточного R-007 и ревью модели данных. Не расширять объём v0.4.

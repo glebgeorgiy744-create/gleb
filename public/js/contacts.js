@@ -1,8 +1,8 @@
 
-export function filterContacts(contacts, query, isChats) {
+export function filterContacts(contacts, query, isChats, contactPreview = () => undefined) {
   const term = query.trim().toLocaleLowerCase();
   return contacts.filter(contact => {
-    const preview = isChats ? contact.messages.at(-1)?.text : contact.source;
+    const preview = isChats ? (contactPreview(contact.id) ?? contact.messages.at(-1))?.text : contact.source;
     return (contact.name + ' ' + (preview || '')).toLocaleLowerCase().includes(term);
   });
 }

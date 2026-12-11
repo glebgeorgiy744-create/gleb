@@ -1,4 +1,21 @@
-# Current task — GLEB-04-005F PostgreSQL storage
+# Gleb current task — revision 1.7.0
+
+## Start here for a fresh management session
+
+**Current stage:** GLEB-04-006 owner product acceptance. Technical acceptance is complete and its review HOLD was lifted. Product acceptance and an accepted-branch commit are pending. Feature development is paused. The owner authorized a recovery checkpoint on work/006 under D-051. The 005 Git anchor is `94cc52592656c1c5ca076bfadd39450254e73f22` on `develop/v0.4`. The uncommitted 006 implementation, owner corrections and unrelated historical SQLite diagnostics coexist in the working tree. The original working tree remains the source snapshot. Reverify paths before any accepted commit.
+
+**Next owner decision:** Approve or revise the UI-005 draft-version contract described in ARCHITECTURE and docs/006-OWNER-ACCEPTANCE.md. The server may clear only the exact, acknowledged draft version written by the sending editor, atomically with the send. Without approval, preserve the current server draft behavior. UI-005 is not an accepted implementation.
+
+**After approval:** Apply the narrow agreed change, test cross-tab and replay ordering in isolated synthetic services, run the applicable pinned suite and repeat owner product testing. Update the reviewed file list before a separately authorized local 006 commit. The older 41-file list predates both owner corrections and this documentation revision. Keep unrelated SQLite diagnostic files outside that commit.
+
+**Retest:** A separate loopback retest at http://127.0.0.1:41738/ used project `gleb-006-retest-e6bd94ad` and an empty synthetic volume at verification. Startup and the dedicated browser profile are described in `.tmp/owner-retest-006/ACCEPTANCE.md` in the repository. Never reuse the owner’s Legacy profile. The earlier acceptance volume and profile are retained separately. Release port 41738 before running live diagnostics.
+
+**Remaining gates:** Do not start 007 while it is gated. Require R-004/F-10, synthetic source reconciliation, and verified recoverability before any approved real-data migration. Preserve original Legacy data and prior copies. Complete operational restore in 008, release verification in 009 and separately authorized release in 010. Keep Playwright artifact retention/cleanup and deferred organizational experiments visible in ROADMAP.
+
+## Historical task and authorization record
+
+The following entries retain their original scope, approvals and dated stop points. Current instructions above determine which actions are open.
+
 
 The owner authorized local revision 1.5.0 synchronization and preparation of the 005C environment setup plan. The synchronization is complete. See [STATUS.md](STATUS.md) for evidence.
 
@@ -58,3 +75,59 @@ The owner accepted the final targeted review dispositions except the remaining G
 ## 005 accepted — transition to 006
 
 005F and 005G are technically accepted and HOLD is lifted. The owner authorized one local commit of the accepted 005 changes and acceptance records. Start 006 only after that baseline commit is verified. Preserve Legacy and its original data for 007. See STATUS.md for GREV dispositions and verification limits.
+
+## 006 frontend integration
+
+Accepted baseline: 94cc52592656c1c5ca076bfadd39450254e73f22. GLEB-04-006 integrates the existing Modular screens with PostgreSQL when the persistent Compose override is selected. See docs/FRONTEND-006.md for contracts and synthetic verification. Keep Legacy byte-identical and defer real import to 007. Photo storage and decoding constraints remain under R-004 in 006/007. No 006 commit is authorized.
+
+The implementation and synthetic verification are ready for 006 review. See STATUS.md for observed exit codes, workload latencies and the retained Legacy failures. Keep 007 gated on 006 acceptance.
+
+## 006 independent review correction cycle
+
+Independent disposition is HOLD. Corrections and regression traceability for F-01–12 are recorded in [006-REVIEW-CORRECTIONS.md](docs/006-REVIEW-CORRECTIONS.md). Submit the focused sanitized package for independent re-review. Keep R-004 as a 007 pre-migration gate. Do not commit 006 or begin 007 before the applicable acceptance and authorization.
+
+The focused re-review retained HOLD. The second correction cycle reconciles draft versions, operation identity, presentation generations and durable preference intent. See STATUS.md for predecessor reproduction and pinned verification. Submit only the sanitized second-cycle package for focused review.
+
+## 006 approved frontend coordination refactor
+
+The owner approved the [coordination design and storage policy](docs/006-COORDINATION-DESIGN.md). Implement and verify the review conditions using synthetic data and native IndexedDB. Production editing requires PostgreSQL. Modular browser compatibility is restricted to the isolated test harness. HOLD remains until independent implementation acceptance. Preserve Legacy, R-004 and the 007–009 gates.
+
+## 006 post-refactor correction cycle
+
+The post-refactor independent review retained HOLD. The approved coordinator, three stores, transport and history reducer remain in place. Submit the corrections for F-03–F-07 and F-11–F-13 with the pinned verification and focused sanitized package. See [finding traceability](docs/006-REVIEW-CORRECTIONS.md#post-refactor-corrections). Keep 006 uncommitted and 007 gated.
+
+## 006 residual post-refactor corrections
+
+The owner accepted closure of F-03, F-04 and F-07. HOLD remains for focused review of the F-05, F-06, F-11, F-12 and F-13 corrections. See [residual finding traceability](docs/006-REVIEW-CORRECTIONS.md#residual-post-refactor-corrections) and STATUS.md. Keep 006 uncommitted and 007 gated. R-004 remains mandatory before real-data migration.
+
+## 006 root-cause correction
+
+HOLD remains. The focused scope covers transaction completion, cache and notification effects, projection freshness, draft comparison baselines and batch migration activation. See the [responsibility audit and traceability](docs/006-REVIEW-CORRECTIONS.md#root-cause-correction) and STATUS.md. Submit the sanitized package for focused acceptance. Preserve the existing architecture and all acceptance gates. Keep 006 uncommitted and 007 gated.
+
+## 006 durable ordering and migration eligibility
+
+The owner accepted F-05 closure and retained HOLD. F-12 covers durable same-field ordering and journal rereading. F-13 covers eligibility across fresh imports, predecessor upgrades and reopened current markers. See the [focused traceability](docs/006-REVIEW-CORRECTIONS.md#durable-ordering-and-migration-eligibility) and STATUS.md. Keep 006 uncommitted and 007 gated. Preserve F-10/R-004 before real-data migration.
+
+## 006 product scope and final corrections
+
+The owner approved a primarily personal AI messenger with occasional use by a few additional users. See the [approved scope](docs/006-COORDINATION-DESIGN.md#approved-product-scope) and STATUS.md. HOLD remains pending focused independent review. Keep 006 uncommitted and 007 gated.
+
+## 006 imported-draft containment
+
+The owner accepted F-12 and the F-13 preference provenance correction. The remaining scope is F-13 imported-draft containment and its F-11 regression. Keep 006 uncommitted and 007 gated. Preserve F-10/R-004 before real-data migration.
+
+## 006 logical draft-version containment
+
+HOLD pending acceptance. The remaining F-13/F-11 scope covers quarantine after a newer draft occupies the active slot and exclusion of quarantined pending PATCH records from synchronization. R-004 remains mandatory before real-data migration.
+
+## 006 witnessless draft containment
+
+Management verified both previous F-13 scenarios. The remaining scope is the witnessless-marker dispatch leak and its F-11 regression. Keep 006 uncommitted and 007 gated.
+
+## 006 final technical acceptance
+
+The owner accepted 006 and lifted HOLD. F-13 and F-11 are closed. The next steps are isolated synthetic product acceptance and a local commit after explicit owner authorization. R-004 remains mandatory before real-data migration. Preserve original Legacy data and the 008 operational recovery and 009 release verification gates.
+
+## 006 owner product acceptance corrections
+
+Product acceptance is pending. See [UI-001–006 evidence and the UI-005 proposal](docs/006-OWNER-ACCEPTANCE.md). UI-005 requires an explicitly approved draft-version contract. Keep 006 uncommitted and 007 gated.

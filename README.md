@@ -11,7 +11,7 @@ npm.cmd start
 
 Для обычного запуска также можно открыть `start.cmd`. Сервер печатает адрес `http://127.0.0.1:41738/`. Откройте его вручную. Чтобы остановить сервер, нажмите Ctrl+C в том же окне. В Windows также обрабатывается Ctrl+Break. При занятом порте запуск заканчивается с кодом 1 и сообщением с номером порта. Остановка перестаёт принимать новые соединения и даёт активным запросам до двух секунд на завершение. Запуск использует встроенное исполнение TypeScript в Node.js 26.
 
-Frontend пока сохраняет данные в `localStorage`. Новый HTTP origin имеет отдельное хранилище, поэтому переписка из действующего экземпляра `file://` или другого origin автоматически не появится. Для действующих данных продолжайте пользоваться исходным экземпляром. Серверное хранилище и перенос относятся к последующим этапам.
+For editable Modular operation, use the PostgreSQL Compose override documented in [PostgreSQL storage](docs/POSTGRESQL-STORAGE.md). The browser uses IndexedDB for recovery. Editable browser-only mode is available through the isolated synthetic test harness. The original Legacy data stays with its original browser and origin until the approved 007 import.
 
 ## Разработка
 
@@ -55,15 +55,15 @@ npm.cmd test
 |---|---|
 | `GET /api/v1/health` | Доступность HTTP-процесса |
 | `GET /api/v1/ready` | Готовность совместимого PostgreSQL. При отключённом или недоступном хранилище отвечает 503 |
-| `GET /api/v1/session` | Токен экземпляра в ответе с `Cache-Control: no-store`. Будущий браузерный клиент держит его в памяти и передаёт в `X-Gleb-Token` |
+| `GET /api/v1/session` | Токен экземпляра в ответе с `Cache-Control: no-store`. Браузер держит его в памяти и передаёт в `X-Gleb-Token` |
 | `GET /api/v1/contacts/:id` | Контакт и упорядоченная история |
 | `GET /api/v1/contacts/:id/messages` | Упорядоченная история контакта |
 | `PATCH /api/v1/contacts/:id` | PostgreSQL требует `{ operationId, name, expectedRevision }`. Идентичный повтор возвращает исходный снимок. Устаревшая ревизия новой операции даёт `409 revision_conflict` |
 | `POST /api/v1/contacts/:id/messages` | Принимает `{ operationId, text }`. Создание даёт `201`, точный повтор возвращает то же сообщение с `200`, повтор ID с другим контактом или текстом — `409 operation_conflict` |
 
-Маршруты чтения также поддерживают HEAD. Маршруты контактов и сообщений при обычном запуске возвращают `503 storage_unavailable` для запросов, прошедших проверки доступа. Создание и удаление контактов, список, профиль, настройки, фото, черновики, импорт и экспорт серверных данных отложены. Тела ошибок имеют вид `{ error: { code, message } }`. Неизвестный маршрут даёт 404, неподдерживаемый метод — 405, ограничения тела и заголовков — 413 и 431, неподдерживаемое содержимое — 415, тайм-ауты запроса и операции — 408 и 504.
+Маршруты чтения также поддерживают HEAD. Базовый запуск без PostgreSQL оставляет редактирование отключённым. Маршруты списка, создания контактов, страниц переписки, настроек и черновиков описаны в [FRONTEND-006.md](docs/FRONTEND-006.md). Тела ошибок имеют вид `{ error: { code, message } }`. Неизвестный маршрут даёт 404, неподдерживаемый метод — 405, ограничения тела и заголовков — 413 и 431, неподдерживаемое содержимое — 415, тайм-ауты запроса и операции — 408 и 504.
 
-Клиент будущего этапа отправляет отдельную прикладную операцию и обновляет подтверждённое состояние после успешного ответа. При ошибке ввод сохраняется для повтора. Ответы проверяются на актуальность по ревизии или идентификатору операции, чтобы поздний ответ не затёр свежие данные. Текущий синхронный `createState().commit()` остаётся на `localStorage`.
+The browser records each recovery intention in IndexedDB before dispatch and validates the server acknowledgment before publishing confirmed state. See the [coordination design](docs/006-COORDINATION-DESIGN.md) for retry, draft ownership and preference outcomes.
 
 Авторитетный контракт PostgreSQL, коды исходов, запуск и обязательная проверка приведены в [POSTGRESQL-STORAGE.md](docs/POSTGRESQL-STORAGE.md). После `503 commit_unknown` или потери ответа повторяют исходные метод, цель, идентификатор операции и данные. Тестовый сервис поддерживает прежний PATCH без `operationId` для существующих регрессионных проверок.
 
@@ -115,7 +115,7 @@ Expect all four role flags to be false for both non-admin roles. Expect the
 schema check to return true, true, false. Repeat after stopping and resuming
 the stack to check that the initialized volume is reused.
 
-The HTTP app uses browser localStorage as before. PostgreSQL runs on its own
+The base Compose application serves HTTP for smoke checks with editing disabled. PostgreSQL runs on its own
 internal network and initializes the administrator, migration and application
 roles on first boot. Keep the ignored `.gleb-local` credentials with their
 volume. Regenerating a file does not rotate a password in an initialized database.
