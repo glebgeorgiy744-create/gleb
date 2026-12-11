@@ -1,5 +1,11 @@
 # Gleb status — revision 1.7.0
 
+## Workspace consolidation — 2026-12-11
+
+Feature development remains paused. The app directory is the sole active worktree on work/006. All 97 tracked files matched the checkpoint before this status update, including the original Legacy HTML. The verified recovery package and retained stash f896cf395b629793c93aa7821fe0fcd059105fdc preserve the pre-transition source. The stash matched the binary-capable patch and all 17 untracked file hashes. The historical SQLite diagnostics remain local.
+
+The sibling review directory holds 21 verified ZIPs and 18 original checksum sidecars in stage folders. Its INDEX.md records hashes, previous locations and replay notes. Local credential directories and both acceptance environments remain in place. The retest browser profile path still needs confirmation before owner testing. Product acceptance, UI-005, R-004 and the 007–010 gates remain open.
+
 ## Recovery checkpoint — 2026-12-11
 
 Feature development is paused. The owner authorized a local recovery snapshot, a checked work/006 checkpoint and a push of that working branch to the existing private origin. The package manifest and separate historical SQLite manifest were verified and all 48 allowlisted source files reconstructed byte-for-byte before this documentation update. Product acceptance remains pending. See D-051.
